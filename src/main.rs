@@ -52,7 +52,7 @@ Check only tests acceptance by RattleVM. No formal verification.",
             }
             println!("{val}");
         }
-        _ => return Err("expected check, dump, run, trace or bridge".into()),
+        _ => return Err("expected check, dump, run or trace".into()),
     }
     Ok(())
 }
