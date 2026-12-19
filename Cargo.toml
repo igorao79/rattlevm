@@ -1,0 +1,16 @@
+[package]
+name = "rattlevm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Independent bytecode interpreter and execution tracer for a small u32 subset of Rattle's Rust dialect"
+repository = "https://github.com/igorao79/rattlevm"
+homepage = "https://igorao79.github.io/rattlevm/"
+license = "MIT"
+readme = "README.md"
+keywords = ["rattle", "bytecode", "interpreter", "debugger", "vm"]
+categories = ["command-line-utilities", "compilers", "development-tools::debugging"]
+include = ["src/*.rs", "tests/runtime.rs", "tests/cli.rs", "examples/*.rt", "LICENSE", "README.md", "Cargo.lock"]
+
+[profile.release]
+lto = "thin"

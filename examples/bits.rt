@@ -1,0 +1,9 @@
+// Clear the lowest active bit on every pass.
+fn popcount(mut x: u32) -> u32 {
+    let mut ones = 0;
+    while x > 0 {
+        x = x & (x - 1);
+        ones += 1;
+    }
+    ones
+}

@@ -1,0 +1,9 @@
+// Euclid's algorithm.
+pub fn gcd(mut a: u32, mut b: u32) -> u32 {
+    while b > 0 {
+        let rest = a % b;
+        a = b;
+        b = rest;
+    }
+    return a;
+}

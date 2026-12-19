@@ -1,0 +1,14 @@
+// The first two terms are 0 and 1.
+pub fn fib(n: u32) -> u32 {
+    if n == 0 { return 0; }
+    let mut a = 0;
+    let mut b = 1;
+    let mut i = 1;
+    while i < n {
+        let next = a + b;
+        a = b;
+        b = next;
+        i += 1;
+    }
+    b
+}
