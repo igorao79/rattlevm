@@ -3,8 +3,11 @@ const $=id=>document.getElementById(id), text=(id,s)=>$(id).textContent=s;
 const samples=@@EXAMPLES@@;
 const paths={
  code:'M7 7 2 12l5 5m10-10 5 5-5 5M14 4l-4 16',
- book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1V20',
- folder:'M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17h.01',
+ file:'M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h5',
+ list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',
+ calls:'M4 3v6h6v6h6v6h5M10 3h10M16 9h5',
+ vars:'M7 4H5v6l-3 2 3 2v6h2M17 4h2v6l3 2-3 2v6h-2M10 9l4 6M14 9l-4 6',
  down:'M6 9l6 6 6-6',open:'M12 16V3M7 8l5-5 5 5M3 14v5q0 2 2 2h14q2 0 2-2v-5',
  save:'M12 3v13m-5-5 5 5 5-5M3 16v4h18v-4',reset:'M4 10a8.3 8.3 0 1 1 1 7 M4 4v6h6',
  play:'M6 4l13 8-13 8z',pause:'M6 5h3v14H6zM15 5h3v14h-3z',copy:'M8 8h12v13H8zM15 5V3H3v13h2',
@@ -40,7 +43,7 @@ const defs={
 };
 samples.blank='fn main() -> u32 {\n    return 42;\n}\n';
 const src=$('code'),slider=$('slider'),chart=$('chart'),pen=chart.getContext('2d'),store=new Map();
-let ru=false,doc='',log=[],asm=[],tab='vars',point=0,series=[],live=false,timer,info=null,error='',errorLine=0,lineNo=0,notice;
+let ru=false,doc='',log=[],asm=[],hex=false,point=0,series=[],live=false,timer,info=null,error='',errorLine=0,lineNo=0,notice;
 const tr=(a,b)=>ru?b:a;
 function toast(s){clearTimeout(notice);text('toast',s);$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,2200)}
 function language(){
@@ -51,11 +54,18 @@ function language(){
   if(!o){o=new Option('',k);$('example').add(o)}
   o.textContent=d[+ru]
  }
- for(let [k,a,b] of [['open','Open .rt','Открыть .rt'],['save','Download .rt','Скачать .rt'],['copy','Copy source','Копировать код'],['reset','Restore example','Вернуть пример'],['first','Start','В начало'],['last','End','В конец'],['prev','Previous step','Шаг назад'],['next','Next step','Шаг вперёд']])$(k).title=tr(a,b);
+ for(let [k,a,b] of [['open','Open .rt','Открыть .rt'],['save','Download .rt','Скачать .rt'],['copy','Copy source','Копировать код'],['reset','Restore example','Вернуть пример'],['first','Start','В начало'],['last','End','В конец'],['prev','Previous step','Шаг назад'],['next','Step forward','Шаг вперёд']])$(k).title=tr(a,b);
+ document.querySelectorAll('[data-tip]').forEach(e=>e.title=e.dataset.tip.split('|')[+ru]);
+ document.querySelectorAll('button[title],input[title]').forEach(e=>e.setAttribute('aria-label',e.title));
+ $('watch').setAttribute('aria-label',tr('Plot variable','Переменная на графике'));
+ $('example').setAttribute('aria-label',tr('Examples','Примеры'));
+ $('speed').setAttribute('aria-label',tr('Speed','Скорость'));
+ slider.setAttribute('aria-label',tr('Step','Шаг'));
+ src.setAttribute('aria-label',tr('Source code','Исходный код'));
  $('instructions').innerHTML=ru?
- '<p>Выберите пример или откройте свой файл .rt. Укажите имя функции и аргументы u32 через запятую. Допустимы числа от 0 до 4 294 967 295 и запись 0xFF.</p><p>⌘/Ctrl + Enter запускает программу. Вывод содержит окончательный результат. График и таблицы показывают состояние перед выбранной инструкцией. Выберите переменную, потяните график или используйте стрелки. Значение ещё не заполненного слота равно нулю.</p><p>Редактор хранит черновики только до закрытия страницы. Скачайте файл, чтобы сохранить изменения.</p><p>Это независимая реализация части синтаксиса Rattle. Она поддерживает u32, let mut, if/else, while, вызовы функций и битовые операции. Доказательства AnTT и стандартная библиотека не поддерживаются.</p>':
- '<p>Pick an example or open a .rt file. Enter the function name and comma-separated u32 arguments. Use 0 through 4,294,967,295 or hexadecimal like 0xFF.</p><p>Press ⌘/Ctrl + Enter to run. Output shows the final result. The chart and tables show state before the selected instruction. Choose a variable and drag across the plot or use the step buttons. Uninitialized slots display zero.</p><p>Drafts last until you close this page. Download your file to keep changes.</p><p>This independent Rattle subset supports u32 functions, let mut, if/else, while, function calls and bitwise operators. No AnTT proofs or standard library.</p>';
- if(doc){output();render(false)}
+ '<p>Выберите пример или откройте свой файл .rt. Укажите имя функции и аргументы u32 через запятую. Допустимы числа от 0 до 4 294 967 295 и запись 0xFF.</p><p>⌘/Ctrl + Enter запускает программу. Вывод содержит окончательный результат. График и таблицы показывают состояние перед выбранной инструкцией. Выберите переменную, потяните график или используйте стрелки. Значение ещё не заполненного слота равно нулю.</p><p>Нажмите на инструкцию, чтобы перейти к её ближайшему выполнению. Нажмите на переменную, чтобы построить график. Полоски под стеком показывают биты верхнего числа, от старшего к младшему.</p><p>Редактор хранит черновики только до закрытия страницы. Скачайте файл, чтобы сохранить изменения.</p><p>Это независимая реализация части синтаксиса Rattle. Она поддерживает u32, let mut, if/else, while, вызовы функций и битовые операции. Доказательства AnTT и стандартная библиотека не поддерживаются.</p>':
+ '<p>Pick an example or open a .rt file. Enter the function name and comma-separated u32 arguments. Use 0 through 4,294,967,295 or hexadecimal like 0xFF.</p><p>Press ⌘/Ctrl + Enter to run. Output shows the final result. The chart and tables show state before the selected instruction. Choose a variable and drag across the plot or use the step buttons. Uninitialized slots display zero.</p><p>Click an instruction to jump to its nearest execution. Click a variable to plot it. The strip below the stack shows the top value’s bits, most significant first.</p><p>Drafts last until you close this page. Download your file to keep changes.</p><p>This independent Rattle subset supports u32 functions, let mut, if/else, while, function calls and bitwise operators. No AnTT proofs or standard library.</p>';
+ if(doc){cursor();output();playbackLabel();render(false)}
 }
 function load(k,reset=false){
  if(doc&&!reset)store.set(doc,[src.value,$('entry').value,$('args').value]);
@@ -78,7 +88,7 @@ function highlight(){
  $('funcs').replaceChildren(...Array.from(src.value.matchAll(/\bfn\s+(\w+)/g),m=>new Option(m[1],m[1])));
  cursor();sync()
 }
-function cursor(){const left=src.value.slice(0,src.selectionStart);text('loc','Ln '+left.split('\n').length+'   Col '+(left.length-left.lastIndexOf('\n')))}
+function cursor(){const left=src.value.slice(0,src.selectionStart);text('loc',tr('Ln ','Стр. ')+left.split('\n').length+tr('   Col ','   Стлб. ')+(left.length-left.lastIndexOf('\n')))}
 function sync(){
  $('colors').style.transform='translate('+-src.scrollLeft+'px,'+-src.scrollTop+'px)';
  $('gutter').style.transform='translateY('+-src.scrollTop+'px)';
@@ -88,10 +98,16 @@ function sync(){
 function focusLine(n,follow){
  const h=parseFloat(getComputedStyle(src).lineHeight);
  lineNo=n;$('gutter').innerHTML=src.value.split('\n').map((s,i)=>i+1===n?'<b>'+n+'</b>':i+1).join('\n');
- if(n&&follow&&(n*h<src.scrollTop+12||n*h>src.scrollTop+src.clientHeight-25))src.scrollTop=n*h-src.clientHeight*.4;
+ if(n&&follow&&src.clientHeight&&(n*h<src.scrollTop+12||n*h>src.scrollTop+src.clientHeight-25))src.scrollTop=n*h-src.clientHeight*.4;
  sync()
 }
-function stop(){live=false;clearInterval(timer);$('play').innerHTML=icon('play');$('play').title=tr('Play trace','Воспроизвести')}
+function playbackLabel(){
+ const b=$('play');
+ b.innerHTML=icon(live?'pause':'play');
+ b.title=live?tr('Pause','Пауза'):tr('Play trace','Воспроизвести');
+ b.setAttribute('aria-label',b.title)
+}
+function stop(){live=false;clearInterval(timer);playbackLabel()}
 function clearData(){
  stop();info=null;log=[];asm=[];error='';errorLine=point=0;series=[];$('watch').replaceChildren();slider.max=1;slider.value=0
 }
@@ -114,10 +130,16 @@ function run(preview=false){
    slider.max=log.length-1;
    for(let v of [...vars,'$stack'])$('watch').add(new Option(v==='$stack'?'stack':v,v));
    if(vars.has(defs[doc][4]))$('watch').value=defs[doc][4];
-   point=preview&&doc==='collatz'?Math.floor(log.length*.56):log.length-1;
-   seriesData()
+   seriesData();
+   point=log.length-1;
+   if(preview&&doc==='collatz'){
+    const peak=series.reduce((a,b)=>Math.max(a,b),0);
+    const storeIndex=log.findIndex(t=>t.op==='store value'&&t.stack.at(-1)===peak);
+    if(storeIndex>=0)point=storeIndex
+   }
  }catch(e){error=e.message;errorLine=+(error.match(/(?:line |:)(\d+):/)?.[1]||0)}
- output();render(true)
+ if(error||(!preview&&innerWidth<=740))document.body.dataset.pane='left';
+ output();render(true);layout()
 }
 function output(){
  $('result').replaceChildren();$('status').classList.toggle('error',!!error);
@@ -125,7 +147,7 @@ function output(){
    text('status',error?tr('Error','Ошибка'):tr('Edited','Изменено'));
    const e=document.createElement(error?'em':'span');e.textContent=error||tr('Run to refresh the trace.','Запустите код, чтобы обновить трассировку.');$('result').append(e);text('metrics','');return
  }
- text('status',tr('✓ Completed','✓ Выполнено'));
+ text('status',tr('Completed','Выполнено'));
  const label=document.createElement('span'),b=document.createElement('b');
  label.textContent=info.entry+'('+info.args.join(', ')+') →';b.textContent=info.value;$('result').append(label,b);
  text('metrics',tr('Instructions','Инструкций')+' '+info.instructions+'    ·    '+tr('Calls','Вызовов')+' '+info.calls+'    ·    u32')
@@ -135,66 +157,151 @@ function seriesData(){
  series=log.map(t=>value=key==='$stack'?t.stack.length:(t.v[key]??value))
 }
 function plot(){
- let w=chart.clientWidth,h=chart.clientHeight;if(!w||!h)return;
+ const w=chart.clientWidth,h=chart.clientHeight;
+ if(!w||!h)return;
  const d=Math.min(2,devicePixelRatio||1);
  if(chart.width!==Math.round(w*d)||chart.height!==Math.round(h*d)){chart.width=Math.round(w*d);chart.height=Math.round(h*d)}
  pen.setTransform(d,0,0,d,0,0);pen.clearRect(0,0,w,h);
- const high=Math.max(1,...series),top=11,bottom=h-13;
- pen.strokeStyle='#34353e';pen.lineWidth=1;pen.setLineDash([3,4]);
- for(let i=0;i<5;i++){let y=top+(bottom-top)*i/4;pen.beginPath();pen.moveTo(0,y);pen.lineTo(w,y);pen.stroke()}
- pen.setLineDash([]);if(!series.length)return;
- const X=i=>5+(w-10)*i/Math.max(1,series.length-1),Y=i=>bottom-(bottom-top)*series[i]/high;
- const grad=pen.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#ff9e565c');grad.addColorStop(1,'#ff9e5604');
- pen.beginPath();pen.moveTo(X(0),Y(0));
- for(let i=1;i<series.length;i++)if(series[i]!==series[i-1]||i===series.length-1){pen.lineTo(X(i-1),Y(i-1));pen.lineTo(X(i),Y(i))}
- pen.lineJoin='round';pen.strokeStyle='#ffa260';pen.lineWidth=1.65;pen.stroke();
- pen.lineTo(X(series.length-1),bottom);pen.lineTo(X(0),bottom);pen.closePath();pen.fillStyle=grad;pen.fill();
- let x=X(point),y=Y(point);
- pen.beginPath();pen.moveTo(x,2);pen.lineTo(x,h-2);pen.lineWidth=1;pen.strokeStyle='#ffe3caad';pen.stroke();
- pen.beginPath();pen.arc(x,y,5,0,Math.PI*2);pen.fillStyle='#ff974f';pen.fill();pen.lineWidth=2;pen.strokeStyle='white';pen.stroke()
+ if(!series.length)return;
+ pen.font='11px Menlo, Consolas, monospace';
+ const high=series.reduce((a,b)=>Math.max(a,b),1);
+ const left=Math.ceil(pen.measureText(String(high)).width)+13,right=w-15,top=12,base=h-24;
+ slider.style.left=left+'px';slider.style.width='calc(100% - '+(left+15)+'px)';
+ const end=series.length-1;
+ const X=i=>left+(right-left)*i/Math.max(1,end),Y=v=>base-(base-top)*v/high;
+ function rule(x,y,u,v,c){
+  pen.strokeStyle=c;pen.lineWidth=1;pen.beginPath();pen.moveTo(x,y);pen.lineTo(u,v);pen.stroke()
+ }
+ const rows=Math.min(high,h<135?2:4);
+ pen.fillStyle='#9a9da3';pen.textAlign='right';
+ for(let n=0;n<=rows;n++){
+  const v=Math.round(high*n/rows),y=Math.round(Y(v))+.5;
+  rule(left,y,right,y,'#2c2e31');pen.fillText(v,left-11,y+3)
+ }
+ const step=Math.max(1,end/Math.max(1,Math.floor((right-left)/90)));
+ const unit=10**Math.floor(Math.log10(step));
+ const interval=[1,2,2.5,5,10].map(x=>Math.ceil(x*unit)).find(n=>n>=step);
+ const cursor=X(point),label=String(point+1),box=pen.measureText(label).width+14;
+ const pos=Math.max(box/2,Math.min(w-box/2,cursor));
+ pen.textAlign='center';
+ const ticks=[0];
+ for(let i=interval-1;i<end;i+=interval){
+  if(X(i)-X(0)>46&&X(end)-X(i)>46)ticks.push(i)
+ }
+ if(end)ticks.push(end);
+ for(const i of ticks){
+  const x=Math.round(X(i))+.5;
+  rule(x,top,x,base+4,'#26282b');
+  if(Math.abs(x-pos)>(box+pen.measureText(String(i+1)).width)/2+4)pen.fillText(i+1,x,h-6)
+ }
+ pen.beginPath();pen.moveTo(left,Y(series[0]));
+ for(let i=1;i<=end;i++){
+  if(series[i]===series[i-1])continue;
+  pen.lineTo(X(i),Y(series[i-1]));pen.lineTo(X(i),Y(series[i]))
+ }
+ pen.lineTo(X(end),Y(series[end]));
+ pen.lineJoin='round';pen.strokeStyle='#ff995d';pen.lineWidth=1.45;pen.stroke();
+ rule(cursor,2,cursor,base+5,'#ffb77f');
+ pen.beginPath();pen.arc(cursor,Y(series[point]),4,0,2*Math.PI);pen.fillStyle='#ffb77f';pen.fill();
+ pen.lineWidth=1.5;pen.strokeStyle='#141517';pen.stroke();
+ pen.fillStyle='#ffd6b6';pen.fillText(label,pos,h-6)
 }
-function row(cells,cls=''){
- const el=document.createElement('div');el.className='line '+cls;
- for(let s of cells){let node=document.createElement('span');node.textContent=s;node.title=s;el.append(node)}
- $('values').append(el);return el
+function cell(parent,value,tag='span'){
+ const e=document.createElement(tag);e.textContent=value;parent.append(e);return e
 }
+function row(parent,interactive=false){
+ const el=document.createElement(interactive?'button':'div');
+ el.className='line';$(parent).append(el);return el
+}
+function centerListing(){
+ const box=$('listing'),el=box.querySelector('.current');
+ if(!box.clientHeight)return;
+ if(!el){box.style.marginBottom='';return}
+ const h=el.getBoundingClientRect().height;
+ // Snap the listing to whole rows, leaving the scroll area usable by hand.
+ const available=box.clientHeight+parseFloat(getComputedStyle(box).marginBottom);
+ const rows=Math.max(1,Math.floor(available/h));
+ box.style.marginBottom=Math.max(0,available-rows*h)+'px';
+ box.scrollTop=el.offsetTop-Math.floor(rows/2)*h
+}
+let listed=null,listedFn='';
+function instructions(t,follow){
+ const box=$('listing');
+ if(listed!==asm||listedFn!==t?.fn){
+  listed=asm;listedFn=t?.fn;box.replaceChildren();
+  if(!t)return;
+  const hits=new Map();
+  log.forEach((step,i)=>{
+   if(step.fn!==t.fn)return;
+   const pc=+step.pc;
+   if(!hits.has(pc))hits.set(pc,[]);
+   hits.get(pc).push(i)
+  });
+  for(const a of asm){
+   if(a.name!==t.fn)continue;
+   const parts=a.s.match(/^(\d+)\s+L(\d+)\s+([a-zA-Z]+)(.*)/);
+   if(!parts)continue;
+   const [,pc,line,op,arg]=parts,el=row('listing',true),indices=hits.get(+pc);
+   el.classList.add('asm');el.dataset.pc=+pc;
+   cell(el,pc);cell(cell(el,op),arg,'i');cell(el,'L'+line);
+   el.disabled=!indices;
+   if(indices)el.onclick=()=>seek(indices.reduce((best,i)=>Math.abs(i-point)<Math.abs(best-point)?i:best))
+  }
+ }
+ if(!t)return;
+ const current=box.querySelector('[data-pc="'+Number(t.pc)+'"]');
+ box.querySelector('.current')?.classList.remove('current');
+ current?.classList.add('current');
+ if(follow)centerListing()
+}
+const format=n=>hex?'0x'+n.toString(16).toUpperCase().padStart(8,'0'):String(n);
 function render(follow=true){
  const t=log[point],total=log.length;
- for(let k of ['first','prev'])$(k).disabled=point===0;
- for(let k of ['last','next'])$(k).disabled=point>=total-1;
+ for(const k of ['first','prev'])$(k).disabled=point===0;
+ for(const k of ['last','next'])$(k).disabled=point>=total-1;
  $('play').disabled=slider.disabled=$('watch').disabled=!t;
- if(!live)stop();
  slider.value=point;
- text('pos',t?tr('Step ','Шаг ')+(point+1)+' / '+total:'—');
- text('watchVal',series[point]??'');text('op',t?t.fn+' · '+t.op:'');
- focusLine(t?.line||errorLine,follow);plot();
- $('values').replaceChildren();$('slots').replaceChildren();
- text('depth',t?t.stack.length:'');
- for(let name of ['vars','calls','asm'])$(name+'Tab').classList.toggle('active',name===tab);
- if(!t)return;
- if(tab==='vars'){
-   row([tr('Name','Имя'),tr('Type','Тип'),tr('Value','Значение')],'head');
-   for(let [k,v] of Object.entries(t.v))row([k,'u32',v]);
- }else if(tab==='calls'){
-   row([tr('Frame','Кадр'),tr('Level','Уровень'),tr('State','Статус')],'head');
-   t.calls.forEach((fn,i)=>row([fn,i,i===t.calls.length-1?tr('Running','Выполняется'):tr('Waiting','Ожидает')]))
- }else{
-   let sel;
-   row(['PC',tr('Source','Строка'),tr('Instruction','Инструкция')],'head asm');
-   for(let a of asm){
-     if(a.name!==t.fn||a.s.startsWith('fn '))continue;
-     let parts=a.s.match(/^(\d+)\s+L(\d+)\s+(.+)/);if(!parts)continue;
-     const active=+parts[1]===+t.pc;
-     let el=row([parts[1],parts[2],parts[3]],'asm'+(active?' current':''));
-     if(active)sel=el
-   }
-   if(sel)$('values').scrollTop=sel.offsetTop-$('values').offsetTop-$('values').clientHeight*.45;
+ text('pos',t?(point+1)+' / '+total:'—');
+ slider.setAttribute('aria-valuetext',$('pos').textContent);
+ text('watchVal',series[point]??'');text('op',t?t.op:'');
+ if(t?.op.startsWith('store ')){
+  const key=t.op.slice(6),next=log[point+1];
+  if(next?.fn===t.fn&&key in next.v)cell($('op'),format(t.v[key])+' → '+format(next.v[key]),'b')
  }
- if(t.stack.length){
-   for(let n of t.stack){let c=document.createElement('code');c.textContent=n;$('slots').append(c)}
-   $('slots').scrollLeft=$('slots').scrollWidth
- }else{
-   const empty=document.createElement('span');empty.className='empty';empty.textContent=tr('Empty','Пусто');$('slots').append(empty)
+ text('fn',t?t.fn+'()':'');text('depth',t?t.stack.length:'');text('count',t?t.calls.length:'');
+ focusLine(t?.line||errorLine,follow);plot();instructions(t,follow);
+ for(const id of ['values','slots','calls','bits'])$(id).replaceChildren();
+ $('bits').hidden=true;
+ if(!t)return;
+ for(const [k,v] of Object.entries(t.v)){
+  const el=row('values',true);
+  cell(el,k).title=k;cell(el,'u32');cell(el,format(v));
+  el.classList.toggle('selected',k===$('watch').value);
+  el.setAttribute('aria-pressed',k===$('watch').value);
+  el.title=tr('Plot ','На графике ')+k;
+  el.onclick=()=>{$('watch').value=k;$('watch').onchange()}
+ }
+ function empty(parent){
+  cell($(parent),tr('Empty','Пусто')).className='empty'
+ }
+ if(!$('values').childElementCount)empty('values');
+ for(let i=t.calls.length-1;i>=0;i--){
+  const el=row('calls');
+  cell(el,'#'+i).className='index';cell(el,t.calls[i]+'()');
+  cell(el,i===t.calls.length-1?tr('Current','Текущий'):tr('Waiting','Ожидает'),'small')
+ }
+ if(!t.stack.length){empty('slots');return}
+ for(let i=t.stack.length-1;i>=0;i--){
+  const el=row('slots');
+  cell(el,'['+i+']').className='index';
+  cell(el,i===t.stack.length-1?tr('Top','Вершина'):'','small');cell(el,format(t.stack[i]),'code')
+ }
+ const bits=$('bits'),binary=t.stack.at(-1).toString(2).padStart(32,'0');
+ bits.hidden=false;bits.title=binary.match(/.{8}/g).join(' ');
+ bits.setAttribute('aria-label',bits.title);bits.setAttribute('role','img');
+ for(const byte of bits.title.split(' ')){
+  const group=cell(bits,'');
+  for(const bit of byte)cell(group,'','i').className=bit==='1'?'on':''
  }
 }
 function seek(i){stop();point=Math.max(0,Math.min(log.length-1,i));render()}
@@ -202,7 +309,7 @@ function toggle(){
  if(live){stop();return}
  if(!log.length)return;
  if(point>=log.length-1)point=0;
- live=true;$('play').innerHTML=icon('pause');$('play').title=tr('Pause','Пауза');
+ live=true;playbackLabel();
  let carry=0;
  timer=setInterval(()=>{
    carry+=parseFloat($('speed').value)*Math.max(1,log.length/280);
@@ -235,25 +342,31 @@ $('save').onclick=()=>{
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(src.value);toast(tr('Code copied','Код скопирован'))}catch{src.select();toast(tr('Press ⌘C or Ctrl+C','Нажмите ⌘C или Ctrl+C'))}};
 $('first').onclick=()=>seek(0);$('prev').onclick=()=>seek(point-1);$('last').onclick=()=>seek(log.length-1);$('next').onclick=()=>seek(point+1);
 slider.oninput=()=>seek(+slider.value);
-for(let name of ['vars','calls','asm'])$(name+'Tab').onclick=()=>{tab=name;render(false)};
-window.addEventListener('resize',()=>{sync();plot()});
+const panes={sourceTab:'left',asmTab:'middle',varsTab:'right'};
+function layout(){
+ const pane=document.body.dataset.pane;
+ for(const [id,name] of Object.entries(panes)){
+   const active=name===(innerWidth>740&&pane==='left'?'right':pane);
+   $(id).classList.toggle('active',active);
+   $(id).setAttribute('aria-pressed',active)
+ }
+ focusLine(lineNo,true);plot();centerListing()
+}
+for(const [id,name] of Object.entries(panes))$(id).onclick=()=>{document.body.dataset.pane=name;layout()};
+$('radix').onclick=()=>{hex=!hex;text('radix',hex?'HEX':'DEC');render(false)};
+window.addEventListener('resize',layout);
+if(!/Mac|iPhone|iPad/.test(navigator.platform))document.querySelector('kbd').textContent='Ctrl ↵';
 document.addEventListener('keydown',e=>{
  if($('guide').open)return;
- if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();run()}
+ if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();run();return}
  if(e.key==='Enter'&&[ $('entry'),$('args') ].includes(e.target))run();
- if(e.target===document.body&&log.length){if(e.key==='ArrowLeft')seek(point-1);if(e.key==='ArrowRight')seek(point+1)}
+ if(!e.target.matches('input,textarea,select')&&log.length){if(e.key==='ArrowLeft')seek(point-1);if(e.key==='ArrowRight')seek(point+1)}
 });
 // Deep links only select a built-in example. No code is read from the URL.
 language();
-if (location.hash==='#collatz-store') {
-  load('collatz');
-  const peak = Math.max(...series);
-  const storeIndex = log.findIndex(t=>t.op==='store value' && t.stack.at(-1)===peak);
-  if (storeIndex>=0) seek(storeIndex);
-} else if (location.hash==='#factorial') {
-  load('factorial');
-  const nested = log.findIndex(t=>t.calls.length===4);
-  if (nested>=0) {tab='calls';seek(nested)}
-} else {
-  load('collatz');
-}
+if(location.hash==='#factorial'){
+ load('factorial');
+ const nested=log.findIndex(t=>t.calls.length===4);
+ if(nested>=0){document.body.dataset.pane='right';seek(nested)}
+}else load('collatz');
+layout();

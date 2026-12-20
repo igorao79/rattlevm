@@ -11,49 +11,80 @@
 <meta property="og:image:alt" content="RattleVM paused before a store instruction. The stack holds 9232 and value still holds 3077.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://igorao79.github.io/rattlevm/"><style>@@CSS@@</style></head>
-<body>
-<header>
-<div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M4 12 20 4l16 8-16 8Z M4 20l16 8 16-8 M4 28l16 8 16-8"/></svg>RattleVM<span>v0.1.0</span></div>
-<nav><span class="pageTitle">Playground</span></nav>
-<div class="end"><a class="source" href="https://github.com/igorao79/rattlevm" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg data-i="code"></svg><span>GitHub ↗</span></a><button id="lang">RU</button><button id="help" data-ico="book"><span data-t="Guide|Справка"></span></button></div>
-</header>
-<main id="workspace">
-<div class="top">
- <div class="choose"><svg data-i="folder"></svg><select id="example" aria-label="Examples"></select><svg data-i="down"></svg></div>
- <div class="pair"><button id="open" data-ico="open" title="Open .rt"></button><button id="save" data-ico="save" title="Save .rt"></button><button id="reset" data-ico="reset" title="Reset"></button></div>
+<body data-pane="left">
+<aside>
+ <svg class="mark" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M2 2h17v3h4v4h3v6h-4v3h-4v3h5v3h3v3h-9v-3h-4v-5H9v8H2V13h15v-3h2V8h-2V7H2z"/></svg>
+ <button id="open" data-ico="open" title="Open .rt"></button>
+ <button id="save" data-ico="save" title="Download .rt"></button>
+ <button id="copy" data-ico="copy" title="Copy"></button>
+ <button id="reset" data-ico="reset" title="Reset"></button>
  <input type="file" accept=".rt,.rs,.txt" id="file" hidden>
- <div class="args"><label><span data-t="Function|Функция"></span><input id="entry" spellcheck="false" value="collatz" list="funcs"></label><datalist id="funcs"></datalist>
- <label><span data-t="Arguments|Аргументы"></span><input id="args" spellcheck="false" value="27" placeholder="—"></label></div>
+ <div class="spacer"></div>
+ <button id="lang" title="English / Русский"></button>
+ <button id="help" data-ico="help" data-tip="Guide|Справка"></button>
+ <a href="https://github.com/igorao79/rattlevm" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><svg data-i="code"></svg></a>
+</aside>
+<header>
+ <h1>RattleVM</h1><span class="slash">/</span>
+ <div class="pick"><select id="example" aria-label="Examples"></select><svg data-i="down"></svg></div>
+ <div class="spacer"></div>
+ <div class="invoke">
+  <label><span data-t="Function|Функция"></span><input id="entry" data-tip="Function|Функция" spellcheck="false" value="collatz" list="funcs"></label><datalist id="funcs"></datalist>
+  <label><span data-t="Args|Аргументы"></span><input id="args" data-tip="Arguments|Аргументы" spellcheck="false" value="27" placeholder="—"></label>
+ </div>
  <button id="run" data-ico="play"><span data-t="Run|Запуск"></span><kbd>⌘ ↵</kbd></button>
-</div>
-<div id="panes">
-<div id="left">
-<div class="tabrow"><div class="tab"><span class="filemark">◇</span><span id="filename">collatz.rt</span></div><span class="spacer"></span><div id="loc"></div><button id="copy" data-ico="copy" title="Copy"></button></div>
-<div id="editor">
-<div id="focusline"></div><pre id="gutter"></pre><pre id="colors"></pre>
-<textarea aria-label="Source code" wrap="off" id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="65536"></textarea>
-</div>
-<div id="console">
- <div class="row"><strong><svg data-i="terminal"></svg><span data-t="Output|Вывод"></span></strong><span id="status"></span></div>
- <div id="result" role="status"></div>
- <div id="metrics"></div>
-</div>
-</div>
-<div id="right">
-<div class="tabrow"><strong><svg data-i="activity"></svg><span data-t="Execution trace|Трассировка"></span></strong><div class="spacer"></div><span id="pos"></span></div>
-<div id="timeline">
- <div class="row"><div class="signal"><i></i><select id="watch" aria-label="Plot variable"></select><svg data-i="down"></svg><b id="watchVal"></b></div><code id="op"></code></div>
- <div id="graph"><canvas id="chart"></canvas><input aria-label="Step" type="range" min="0" max="1" id="slider"></div>
- <div class="row" id="controls"><button id="first" data-ico="first" title="Start"></button><button id="prev" data-ico="prev" title="Step back"></button><button id="play" title="Play"></button><button id="next" data-ico="next" title="Step forward"></button><button id="last" data-ico="last" title="End"></button><span class="spacer"></span><select id="speed" aria-label="Speed"><option>0.25×</option><option selected>1×</option><option>4×</option><option>16×</option></select></div>
-</div>
-<div id="tabs"><button id="varsTab" class="active" data-t="Variables|Переменные"></button><button id="asmTab" data-t="Bytecode|Байт-код"></button><button id="callsTab" data-t="Call stack|Вызовы"></button></div>
-<div id="values"></div>
-<div id="stack"><div class="row"><strong><svg data-i="layers"></svg><span data-t="Operand stack|Стек операндов"></span></strong><span id="depth"></span></div><div id="slots"></div></div>
-</div>
-</div>
+</header>
+<nav aria-label="Views">
+ <button id="sourceTab" data-t="Source|Код"></button>
+ <button id="asmTab" data-t="Bytecode|Байт-код"></button>
+ <button id="varsTab" data-t="State|Состояние"></button>
+</nav>
+<main id="panes">
+ <section id="left">
+  <div class="bar"><svg data-i="file"></svg><strong id="filename"></strong><span class="spacer"></span><span id="loc"></span></div>
+  <div id="editor">
+   <div id="focusline"></div><pre id="gutter"></pre><pre id="colors"></pre>
+   <textarea aria-label="Source code" wrap="off" id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="65536"></textarea>
+  </div>
+  <div id="console">
+   <div class="bar"><svg data-i="terminal"></svg><strong data-t="Output|Вывод"></strong><span class="spacer"></span><span id="status"></span></div>
+   <div id="result" role="status"></div>
+  </div>
+ </section>
+ <section id="middle">
+  <div class="bar"><svg data-i="list"></svg><strong data-t="Bytecode|Байт-код"></strong><span class="spacer"></span><code id="fn"></code></div>
+  <div id="listing"></div>
+ </section>
+ <section id="right">
+  <div id="locals">
+   <div class="bar"><svg data-i="vars"></svg><strong data-t="Variables|Переменные"></strong><span class="spacer"></span><button id="radix" data-tip="Switch decimal / hexadecimal|Переключить основание системы счисления">DEC</button></div>
+   <div id="values"></div>
+  </div>
+  <div id="stack">
+   <div class="bar"><svg data-i="layers"></svg><strong data-t="Operand stack|Стек операндов"></strong><span class="spacer"></span><span id="depth"></span></div>
+   <div id="slots"></div>
+   <div id="bits" hidden></div>
+  </div>
+  <div id="frames">
+   <div class="bar"><svg data-i="calls"></svg><strong data-t="Call stack|Вызовы"></strong><span class="spacer"></span><span id="count"></span></div>
+   <div id="calls"></div>
+  </div>
+ </section>
 </main>
-
-<footer><span><i></i><span id="engine">WebAssembly</span></span><span data-t="Runs locally|Работает локально"></span><div class="spacer"></div><span data-t="Rattle subset|Подмножество Rattle"></span><span>u32</span></footer>
-<dialog id="guide"><div class="row"><h2>RattleVM</h2><button id="close" data-ico="close" title="Close"></button></div><div id="instructions"></div></dialog>
-<div id="toast" hidden></div>
+<section id="timeline">
+ <div id="controls">
+  <div class="transport">
+   <button id="first" data-ico="first"></button><button id="prev" data-ico="prev"></button>
+   <button id="play" title="Play"></button><button id="next" data-ico="next"></button><button id="last" data-ico="last"></button>
+   <div class="pick"><select id="speed" aria-label="Speed"><option>0.25×</option><option selected>1×</option><option>4×</option><option>16×</option></select><svg data-i="down"></svg></div>
+  </div>
+  <span id="pos"></span><code id="op"></code>
+  <div class="spacer"></div>
+  <div class="signal"><svg data-i="activity"></svg><div class="pick"><select id="watch" aria-label="Plot variable"></select><svg data-i="down"></svg></div><b id="watchVal"></b></div>
+ </div>
+ <div id="graph"><canvas id="chart" aria-hidden="true"></canvas><input aria-label="Step" type="range" min="0" max="1" id="slider"></div>
+</section>
+<footer><span id="engine">WebAssembly</span><span data-t="Local execution|Локальное выполнение"></span><div class="spacer"></div><span id="metrics"></span><span>RattleVM 0.1.0</span></footer>
+<dialog id="guide"><div class="bar"><h2>RattleVM</h2><span class="spacer"></span><button id="close" data-ico="close" data-tip="Close|Закрыть"></button></div><div id="instructions"></div></dialog>
+<div id="toast" role="status" hidden></div>
 <script>@@JS@@</script></body></html>

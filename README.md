@@ -75,8 +75,8 @@ fn main() -> Result<(), String> {
 Open [the playground](https://igorao79.github.io/rattlevm/) or download `docs/index.html` and open it offline. The interpreter runs locally as WebAssembly. The page sends no program code to a server.
 
 1. Start with the Collatz example. The input 27 takes 111 steps to reach 1.
-2. Change Arguments to 7 and press Ctrl+Enter or Cmd+Enter. The result is 16.
-3. Drag across the graph to inspect earlier instructions. Use the variable selector, bytecode view and call stack to see what changed.
+2. Change **Args** to 7 and press Ctrl+Enter or Cmd+Enter. The result is 16.
+3. Click a variable to plot it. Drag across the graph to rewind, or click a bytecode instruction to jump to its nearest execution. The 32 bars show the bits of the top stack value, most significant first.
 4. Download edits before leaving the page. Drafts are held in memory.
 
 The output is the final return value. The trace displays state before the selected instruction. Uninitialized slots display zero. The chart follows a variable name across frames, holding the last seen value while the variable is absent.

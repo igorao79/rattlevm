@@ -10,121 +10,318 @@
 <meta property="og:image:height" content="760">
 <meta property="og:image:alt" content="RattleVM paused before a store instruction. The stack holds 9232 and value still holds 3077.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://igorao79.github.io/rattlevm/"><style>:root{color-scheme:dark;--surface:#17181d;--base:#101115;--ink:#eaebf1;--sub:#a0a1af;--dim:#737681;--edge:#303139;--hot:#ff9c55;--green:#70dcb1;--mono:"SF Mono",Menlo,Consolas,monospace;--line:25px;--pad:clamp(16px,2.4vw,44px);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--base)}
-*{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;height:100dvh;min-width:320px}header,.logo,nav,button,.end,.top,.choose,.pair,.args,label,.tabrow,.tab,.row,strong,.signal,#tabs,footer,footer>span,#slots,#result{display:flex;align-items:center}header{height:70px;padding:0 var(--pad);gap:50px;border-bottom:1px solid var(--edge);flex:none}
-button,select,input,textarea{font:inherit;color:inherit;border:0;background:none;outline:none}button,select{cursor:pointer}
-button{gap:9px;border-radius:7px;justify-content:center;font-weight:500;white-space:nowrap;height:34px;padding:0 10px;color:var(--sub);transition:.14s}
-button:focus-visible,select:focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
-button:hover{background:#ffffff0d;color:white}button:disabled{opacity:.34;cursor:default;background:none}svg{width:18px;height:18px;flex:none}
-.logo{font-size:22px;letter-spacing:-.8px;font-weight:670;gap:10px}.logo svg{color:var(--hot);width:32px;height:32px}.logo span{color:var(--sub);border:1px solid #373840;font:11px var(--mono);padding:3px 6px;border-radius:5px;letter-spacing:0;margin-top:2px}
-nav{gap:21px;height:100%}nav button,#tabs button{position:relative;height:100%;padding:0 6px;border-radius:0}nav button:hover,#tabs button:hover{background:none}button.active{color:#fff}button.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--hot)}.active svg{color:var(--hot)}
-.end{margin-left:auto;gap:10px}#lang{font:12px var(--mono);height:26px;border:1px solid var(--edge)}
-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--pad) 16px}
-.top{height:80px;gap:16px;flex:none}.choose,label,#run{height:39px;border-radius:8px;border:1px solid #3a3b44;background:#1c1d23;gap:10px;padding:0 12px;font-size:13px}
-.choose,.signal{position:relative}.choose{min-width:195px}.choose svg{color:var(--sub)}.choose svg:last-child,.signal svg{width:15px;margin-left:auto;pointer-events:none}.choose select,.signal select{appearance:none;padding:0 22px 0 0;margin-right:-22px;flex:1;position:relative;min-width:0;height:32px}.choose select{font-weight:550}
-.pair{gap:2px}.pair button{padding:0 8px}
-.args{gap:10px;margin-left:auto}label{background:#15161b;color:var(--sub);gap:12px;font-size:12px}label:focus-within{border-color:#c2804a}label input{width:108px;min-width:0;color:#fff;font:13px var(--mono);padding:0}#args{width:118px}
-#run{background:var(--hot);color:#231508;border:none;font-weight:650;padding:0 16px;font-size:14px}#run:hover,#play:hover{background:#ffb27d}#run svg,#play svg{fill:currentColor;width:16px}kbd{font:12px var(--mono);border-radius:4px;background:#5724031b;padding:3px 5px;margin-left:5px}
-#panes{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:16px;min-height:0;flex:1}
-#left,#right{border-radius:13px;background:var(--surface);border:1px solid var(--edge);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
-.tabrow,.row{justify-content:space-between}.tabrow{height:49px;border-bottom:1px solid var(--edge);padding:0 17px 0 20px;flex:none;gap:12px}
-.tab{gap:8px;font:13px var(--mono)}.filemark{color:var(--hot);font:22px var(--mono)}#filename{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spacer{flex:1}
-#loc,#pos,#metrics,#depth{font:12px var(--mono);color:var(--sub)}#copy{padding:6px}#copy svg{width:16px}
-#editor{position:relative;flex:1;min-height:0;background:#14151a;overflow:hidden}
+<link rel="canonical" href="https://igorao79.github.io/rattlevm/"><style>:root {
+ color-scheme:dark;
+ --ground:#1a1b1d; --panel:#141517; --bar:#18191b; --rule:#2d2f32; --sub:#a1a3a7; --faint:#8e9196;
+ --text:#e6e6e6; --accent:#ff9656; --hover:#242629; --active:#30261f;
+ --mono:"SF Mono",Menlo,Consolas,monospace;
+ --line:clamp(21px,2.78dvh,27px); --gutter:60px; --pad:20px;
+ background:var(--ground);color:var(--text);
+ font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#414347 transparent}
+body{
+ margin:0;height:100vh;height:100dvh;min-width:320px;min-height:570px;
+ display:grid;grid-template-columns:54px minmax(0,1fr);
+ grid-template-rows:58px minmax(0,1fr) clamp(160px,24dvh,270px) 28px;
+ grid-template-areas:"rail header" "rail panes" "rail timeline" "rail footer"
+}
+header,aside,button,a,.bar,.invoke,label,.pick,#result,#controls,.transport,.signal,footer,nav{display:flex;align-items:center}
+button,select,input,textarea{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;min-width:0}
+button,a,select{cursor:pointer}
+button,a{height:32px;min-width:32px;justify-content:center;border-radius:5px;color:var(--sub);gap:7px}
+button:hover:not(:disabled),a:hover{color:white;background:var(--hover)}
+button:disabled{opacity:.34;cursor:default}
+:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+select{appearance:none;height:32px;min-width:0;padding:0 20px 0 0;position:relative;z-index:1;text-overflow:ellipsis}
+option{background:var(--ground);color:var(--text)}
+.pick{min-width:0;position:relative}
+.pick svg{position:absolute;right:0;width:14px;color:var(--sub);pointer-events:none}
+.pick:hover svg{color:white}
+svg{width:17px;height:17px;flex:none}
+strong{font-weight:560;color:var(--text)}
+.spacer{flex:1}
+aside{grid-area:rail;flex-direction:column;border-right:1px solid var(--rule);gap:5px;padding-bottom:10px}
+.mark{width:25px;height:58px;color:var(--accent);margin-bottom:8px}
+aside button,aside a{height:37px;width:37px}
+aside svg{width:18px;height:18px}
+#lang{font:600 12px var(--mono)}
+header{grid-area:header;gap:16px;padding:0 var(--pad);border-bottom:1px solid var(--rule)}
+header h1{margin:0;font-size:18px;letter-spacing:-.75px;font-weight:700}
+.slash{font-size:20px;font-weight:300;color:#626469}
+#example{font-size:14px;font-weight:500}
+.invoke{gap:13px;background:var(--panel);border:1px solid #36383b;border-radius:6px;padding:0 12px;height:34px}
+label{color:var(--sub);font-size:12px;gap:10px}
+label~label{padding-left:13px;border-left:1px solid #36383b}
+label input{width:94px;font:13px var(--mono);color:var(--text);outline:none}
+label:focus-within{color:white}
+.invoke:focus-within{border-color:var(--accent)}
+#args{width:88px}
+#run{height:34px;background:#f2f1ee;color:#141517;padding:0 13px;font-weight:620}
+#run:hover{background:#fff;color:black}
+#run svg,#play svg{fill:currentColor;width:15px;height:15px}
+kbd{font:12px var(--mono);color:#646466;margin-left:6px}
+nav{display:none}
+#panes{grid-area:panes;min-height:0;display:grid;grid-template-columns:45fr 26fr 29fr}
+section,#panes>section,#right>div{min-height:0;min-width:0;display:flex;flex-direction:column;background:var(--panel)}
+#panes>section+section{border-left:1px solid var(--rule)}
+.bar{height:41px;padding:0 var(--pad);flex:none;gap:9px;color:var(--sub);border-bottom:1px solid var(--rule);background:var(--bar)}
+.bar strong{font-size:13px;white-space:nowrap}
+.bar svg{width:16px;height:16px}
+code,#loc,#depth,#count,#pos,#radix,#status,#metrics{font:12px var(--mono)}
+#radix{font-size:11px;padding:0 6px;height:25px;margin-right:-6px}
+#filename,#fn,#op,.line span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#filename{font:500 13px var(--mono)}
+#loc{white-space:pre}
+#editor{position:relative;flex:1;min-height:0;overflow:hidden}
 pre,textarea{margin:0;font:14px/var(--line) var(--mono);letter-spacing:0;tab-size:4;white-space:pre;font-variant-ligatures:none}
 #editor>*{position:absolute;top:0;left:0}
-#editor pre{pointer-events:none}#editor #gutter{width:53px;text-align:right;padding:18px 15px 0 0;color:#717381;font-size:12px;background:#14151a;z-index:1}
-#gutter b{color:var(--hot)}
-#editor #colors,#editor #code{left:53px;padding:18px 16px 24px 10px}
-#code{display:block;resize:none;width:calc(100% - 53px);height:100%;color:transparent;caret-color:white;overflow:auto;-webkit-text-fill-color:transparent}
-#code::selection{background:#6574b456}
-#colors .kw{color:#d19cf7}#colors .num{color:#ffb479}#colors .type{color:#65d9c8}#colors .func{color:#91bcff}#colors .comment{color:#818999}
-#focusline{width:100%;height:var(--line);background:#ff934817;border-left:3px solid var(--hot);z-index:2;pointer-events:none}
-#console,#stack{border-top:1px solid var(--edge);padding:16px 21px 18px;flex:none}
-strong{gap:9px;font-weight:560;font-size:14px}strong svg{color:#a6a9b8}
-#status{color:var(--green);font-size:12px}#status.error{color:#ff8e85}
-#result{gap:13px;min-height:54px;font:14px var(--mono);color:var(--sub);overflow:auto;max-height:86px;overflow-wrap:anywhere}#result b{font-size:21px;color:#fafafe}#result em{font-style:normal;color:#ff938c;font-size:13px}
-#metrics{min-height:15px;font-size:11.5px}
-#timeline{padding:14px 20px 12px}.signal{gap:7px;font:13px var(--mono)}i{display:inline-block;width:7px;height:7px;background:var(--hot);border-radius:50%}.signal b{padding-left:6px;color:var(--hot)}#op{color:#c7c7d2;font:12px var(--mono);max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#graph{position:relative;margin:7px 0 8px;height:clamp(100px,17dvh,225px)}
-#chart,#slider{position:absolute;width:100%;height:100%;inset:0;display:block}#slider{margin:0;opacity:0;cursor:crosshair;appearance:none}#graph:focus-within{outline:1px solid #f7a66e70}
-#controls{gap:6px;justify-content:start}#controls button{padding:0 9px}#play{background:var(--hot);color:#231508;width:34px;border-radius:50%;margin:0 5px}#speed{font:12px var(--mono);color:#c8cad3;padding:6px;border-radius:6px;border:1px solid #3a3b42}
-#tabs{border-block:1px solid var(--edge);gap:20px;height:44px;flex:none;padding:0 18px;font-size:13px}#tabs button{padding:0 3px}
-#values{flex:1;min-height:75px;overflow:auto;padding:9px 20px 14px}
-.line{display:grid;grid-template-columns:1fr .6fr 1fr;gap:8px;align-items:center;min-height:33px;font:13px var(--mono);border-bottom:1px solid #ffffff0a}
-.line span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line span:nth-child(2){color:#78cfbd}.line span:last-child{text-align:right;color:#f5bd8f}.line.head span,.empty{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--sub)}
-.line.current{background:#ff9c551c;color:var(--hot);border-radius:4px}.line.asm{grid-template-columns:70px 1fr 1.3fr}.line.asm span:last-child{text-align:left}
-#slots{gap:7px;margin-top:10px;overflow:auto;min-height:30px}#slots code{font:13px var(--mono);border-radius:5px;background:#24262d;padding:6px 13px;border:1px solid #3a3b46}#slots code:last-child{color:var(--hot);border-color:#fa915472;background:#ff9c5512}
+#editor pre{pointer-events:none}
+#editor #gutter{width:var(--gutter);text-align:right;padding:18px 17px 0 0;color:var(--faint);font-size:12px;background:var(--panel);z-index:1}
+#gutter b{color:white}
+#editor #colors,#editor #code{left:var(--gutter);padding:18px 18px 24px 6px}
+#code{display:block;resize:none;width:calc(100% - var(--gutter));height:100%;color:transparent;caret-color:white;overflow:auto;-webkit-text-fill-color:transparent;outline:none}
+#code::selection{background:#799ade54}
+.kw{color:#e8a3a0}.num{color:#f5c17f}.type{color:#83c7b5}.func{color:#99bff1}.comment{color:var(--faint)}
+#focusline,.current{background:var(--active);border-left:1px solid var(--accent)}
+#focusline{width:100%;height:var(--line);z-index:2;pointer-events:none;background:#ff995414}
+#focusline:before,.current:before{content:"";position:absolute;top:50%;left:11px;transform:translateY(-50%);border:4px solid transparent;border-left:5px solid var(--accent)}
+#console,#right>div+div{border-top:1px solid var(--rule)}
+#console{flex:none}
+#console .bar{background:none;border:0}
+#status{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#status.error,#result em{color:#ffa296;font-style:normal}
+#result{min-height:38px;max-height:80px;padding:0 var(--pad) 14px;font:14px var(--mono);color:var(--sub);gap:12px;overflow:auto;overflow-wrap:anywhere}
+#result b{color:white;font-size:18px}
+#listing,#calls,#values,#slots{overflow:auto;position:relative;min-height:0}
+#listing{flex:1;margin:12px 0 0}
+.line{display:grid;align-items:center;gap:9px;padding:0 var(--pad);font:13px var(--mono);min-height:32px;grid-template-columns:1fr 1fr;text-align:left}
+.line span:last-child{text-align:right}
+.asm{grid-template-columns:40px minmax(0,1fr) 36px;width:100%;height:var(--line);min-height:var(--line);padding-left:29px;position:relative;border-radius:0;color:var(--text)}
+.asm span:first-child,.asm span:last-child,.index{font-size:12px;color:var(--faint)}
+.asm span:nth-child(2){color:#a7bedd}
+.asm i{color:#dedede;font-style:normal}
+.asm.current span{color:#fff}
+.asm:disabled{opacity:.56}
+#panes #right{display:grid;grid-template-rows:1.2fr .95fr 1.1fr}
+#values,#calls,#slots{padding:6px 0}
+#values .line{grid-template-columns:minmax(0,1fr) 3ch minmax(10ch,.85fr);width:100%;height:35px;border-radius:0;color:var(--text);position:relative}
+#values .line span:nth-child(2){color:var(--faint);font-size:12px}
+#values .line span:last-child,#slots code{font:500 14px var(--mono);color:#f4f4f4}
+#values .selected:before{content:"";width:1px;background:var(--accent);position:absolute;height:65%;left:0}
+#slots .line,#calls .line{grid-template-columns:26px minmax(0,1fr) auto;min-height:29px}
+#slots code{text-align:right}
+#slots small,#calls small{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--sub)}
+#bits:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:5px var(--pad) 14px}
+#bits span{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+#bits i{height:13px;background:#37393c}
+#bits .on{background:#e3e4e5}
+.empty{display:block;color:var(--sub);padding:7px var(--pad)}
+#timeline{grid-area:timeline;border-top:1px solid var(--rule)}
+#controls{flex:none;height:48px;gap:18px;padding:0 var(--pad) 0 12px}
+.transport{gap:2px}
+#play{color:var(--text)}
+#play svg{width:18px;height:18px}
+#speed{font:12px var(--mono);padding-left:7px}
+#pos{white-space:nowrap}
+#op{color:var(--sub)}
+.signal{gap:10px;min-width:0;font:13px var(--mono)}
+.signal svg{color:var(--accent)}
+.signal b{font-weight:560}
+.signal .pick svg{color:var(--sub)}
+#graph{position:relative;min-height:0;flex:1;margin:0 var(--pad) 8px}
+#chart,#slider{position:absolute;display:block;top:0;height:100%;width:100%}
+#slider{opacity:0;cursor:crosshair;appearance:none}
+#slider::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+#slider::-moz-range-thumb{width:1px;border:0}
+#graph:focus-within{outline:1px solid #f7a66e70}
+footer{grid-area:footer;gap:17px;padding:0 var(--pad);border-top:1px solid var(--rule);font-size:11.5px;color:var(--sub)}
+#engine:before{content:"";display:inline-block;margin-right:7px;background:#91c7aa;vertical-align:2px;width:6px;height:6px;border-radius:50%}
+#metrics{font-size:11px;white-space:pre}
+#toast,dialog{border:1px solid #393b3e;background:var(--ground);color:var(--text);border-radius:8px}
+#toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:12px 16px;z-index:5}
+dialog{padding:0;width:min(520px,94vw)}
+dialog .bar{height:52px}h2{font-size:17px;color:var(--text)}
+dialog::backdrop{background:#0009}
+#instructions{padding:0 22px 12px;line-height:1.55;font-size:14px}
 
-footer{padding:0 var(--pad) 14px;color:#9596a3;gap:19px;font-size:12px}footer i{background:var(--green);margin-right:8px}footer>span:last-child{font-family:var(--mono)}
-dialog{width:500px;max-width:94vw;border:1px solid #484952;border-radius:16px;background:#1b1d23;color:#e6e7ed;padding:25px}dialog::backdrop{background:#05060bc9}h2{margin:0}p{color:#bbc0ce;line-height:1.6}#toast{position:fixed;bottom:50px;left:50%;transform:translateX(-50%);background:#303138;padding:12px 18px;border:1px solid #52535b;border-radius:8px;z-index:4}
-[hidden]{display:none!important}*{scrollbar-width:thin;scrollbar-color:#484a54 transparent}
-@media(max-width:1040px){.top{gap:8px}.args{gap:6px}label input,#args{width:74px}label{padding:0 9px}.choose{min-width:154px}kbd{display:none}header{gap:30px}nav{gap:12px}}
-@media(max-height:780px){:root{--line:22px}header{height:56px}.top{height:64px}.tabrow{height:43px}#console,#stack{padding:11px 17px}#result{min-height:41px}#timeline{padding:8px 15px}#graph{height:14vh}.line{min-height:28px}#tabs{height:39px}}
-@media(max-width:860px){body{overflow:auto;height:auto;min-height:100dvh}header{height:59px;gap:15px}nav button{font-size:12px}#panes{display:flex;flex-direction:column}#left,#right{flex:none;height:660px}#right{height:720px}.top{flex-wrap:wrap;height:auto;padding:14px 0;row-gap:10px}.args{order:3;width:100%}label{flex:1}label input,#args{width:0;flex:1}#run{margin-left:auto}#graph{height:144px}.logo span{display:none}}
-@media(max-width:620px){.logo{font-size:17px;gap:5px}.logo svg{width:24px}.end{gap:0}header{gap:9px;padding-inline:10px}nav{gap:7px}nav button{padding:0 3px}nav svg,#help span{display:none}#help{padding:0 6px}#lang{padding:0 5px}.top{gap:6px}.pair{gap:0}.pair button{padding:0 6px}.choose{min-width:0;padding:0 7px;gap:5px}.choose select{width:121px}#run{padding:0 11px;gap:6px}#run kbd{display:none}#left{height:605px}#right{height:670px}#tabs{gap:11px;padding:0 11px}pre,textarea{font-size:12px}#loc,footer>span:last-child{display:none}#editor #gutter{width:33px;padding-right:8px}#editor #colors,#editor #code{left:33px;width:calc(100% - 33px);padding-left:6px}#editor #colors{width:auto}#result{font-size:12px}#metrics{font-size:10px}#graph{height:120px}}
-@media(max-width:400px){.choose svg:first-child,#run svg,.logo svg{display:none}#run{padding:0 8px}}
-
-.pageTitle{font-size:14px;color:var(--sub)}
-
-.source{display:flex;align-items:center;gap:7px;color:var(--sub);text-decoration:none;font-weight:500;padding:6px 7px;border-radius:7px}
-.source:hover{color:var(--ink);background:#ffffff0d}
-.source:focus-visible{outline:2px solid var(--hot)}
-@media(max-width:600px){.source span{display:none}.source{margin-right:6px}.pageTitle{font-size:12px}}
-@media(max-width:365px){.pageTitle{display:none}}
+#loc,#pos,#metrics,#depth,#count,#slots code,#watchVal,.line,.line span,pre,textarea,select,#result,#result b{font-variant-numeric:tabular-nums}
+.asm.current{padding-left:28px}
+#op b{color:var(--text);font-weight:500;margin-left:15px}
+#bits{flex:none}
+@media(min-width:1400px){
+ pre,textarea{font-size:15px}
+ .line{font-size:14px}
+ #values .line{height:39px}
+ .bar{height:44px}
+ #slots .line,#calls .line{min-height:33px}
+}
+@media(max-width:1120px){
+ .asm.current{padding-left:20px}
+ :root{--pad:16px;--gutter:48px}
+ pre,textarea{font-size:13px}
+ #editor #gutter{padding-right:10px}
+ #panes{grid-template-columns:46fr 26fr 28fr}
+ .asm{padding-left:21px;grid-template-columns:30px minmax(0,1fr) 30px}
+ .current:before{left:8px}
+}
+@media(max-width:920px){
+ body{grid-template-areas:"rail header" "rail nav" "rail panes" "rail timeline" "rail footer";grid-template-rows:54px 36px 1fr clamp(160px,25dvh,240px) 28px}
+ nav{display:flex;grid-area:nav;gap:20px;padding:0 var(--pad);border-bottom:1px solid var(--rule)}
+ nav button{border-radius:0;height:100%;font-size:13px}
+ nav button.active{border-bottom:1px solid var(--accent);color:white}
+ #panes{grid-template-columns:1fr 1fr}
+ body:is([data-pane="left"],[data-pane="right"]) #middle,body[data-pane="middle"] #panes #right,#sourceTab{display:none}
+ header{gap:10px}
+ label span,kbd,#op{display:none}
+ .invoke{gap:8px;padding:0 8px}
+ label input,#args{width:78px}
+ #controls{gap:10px}
+ #metrics{font:11px -apple-system,sans-serif}
+}
+@media(max-width:740px){
+ #editor #gutter{padding-right:7px}
+ #entry::-webkit-calendar-picker-indicator{display:none!important}
+ body{grid-template-columns:minmax(0,1fr);grid-template-areas:"header" "nav" "panes" "timeline" "rail";grid-template-rows:90px 38px 1fr clamp(154px,23dvh,216px) 44px;min-height:540px}
+ :root{--line:21px;--gutter:38px;--pad:16px}
+ header{flex-wrap:wrap;gap:0 10px;align-content:space-evenly}
+ header .spacer{flex-basis:100%}
+ header .pick{max-width:calc(100% - 120px)}
+ header h1{margin:0;font-size:17px}
+ .invoke{flex:1;min-width:0;padding:0 9px;gap:4px}
+ label{min-width:0;flex:1}
+ label input,#args{width:100%}
+ label~label{padding-left:10px}
+ .invoke label:first-child:before{content:"ƒ";font:italic 16px Georgia}
+ #panes{display:flex;overflow:hidden}
+ #panes>section{flex:1;border:0!important}
+ body[data-pane="left"] #panes #right,body:not([data-pane="left"]) #left,footer,#last,#first,.signal>svg{display:none}
+ #sourceTab{display:flex}
+ nav{gap:23px}
+ aside{flex-direction:row;border:0;border-top:1px solid var(--rule);padding:0 7px;gap:0}
+ .mark{display:none}
+ .bar{height:35px}
+ #controls{padding:0 16px 0 4px;gap:5px;height:43px}
+ .transport{gap:0}
+ #speed{width:48px;padding:0;font-size:11px}
+ #pos,.signal{font-size:11px}
+ .signal{gap:5px}
+ .signal .pick{max-width:90px}
+ #editor #colors,#editor #code{padding-left:3px}
+ pre,textarea{font-size:12px}
+ #focusline:before{left:4px}
+ #console .bar{height:31px}
+ #result{min-height:30px;padding-bottom:8px;font-size:12px}
+ #result b{font-size:16px}
+ #bits:not([hidden]){padding-bottom:8px}
+}
+@media(max-height:700px){
+ #panes #right{display:flex;overflow:auto}
+ #panes #right>div{flex:none}
+ #panes #right #values,#panes #right #slots,#panes #right #calls{overflow:visible}
+ #panes #right .bar{position:sticky;top:0;z-index:1}
+ #values,#slots,#calls{padding:3px 0}
+ .bar{height:32px}
+ #values .line{height:26px;min-height:26px}
+ #bits:not([hidden]){padding:2px var(--pad) 6px}
+ #bits i{height:9px}
+}
+@media(max-width:380px){
+ .invoke label:first-child:before{display:none}
+ .invoke{padding:0 5px}
+ .invoke label:first-child{flex:1.35}
+ #run{padding:0 9px}
+ .transport .pick{display:none}
+ aside button,aside a{min-width:34px}
+}
 </style></head>
-<body>
-<header>
-<div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M4 12 20 4l16 8-16 8Z M4 20l16 8 16-8 M4 28l16 8 16-8"/></svg>RattleVM<span>v0.1.0</span></div>
-<nav><span class="pageTitle">Playground</span></nav>
-<div class="end"><a class="source" href="https://github.com/igorao79/rattlevm" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg data-i="code"></svg><span>GitHub ↗</span></a><button id="lang">RU</button><button id="help" data-ico="book"><span data-t="Guide|Справка"></span></button></div>
-</header>
-<main id="workspace">
-<div class="top">
- <div class="choose"><svg data-i="folder"></svg><select id="example" aria-label="Examples"></select><svg data-i="down"></svg></div>
- <div class="pair"><button id="open" data-ico="open" title="Open .rt"></button><button id="save" data-ico="save" title="Save .rt"></button><button id="reset" data-ico="reset" title="Reset"></button></div>
+<body data-pane="left">
+<aside>
+ <svg class="mark" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M2 2h17v3h4v4h3v6h-4v3h-4v3h5v3h3v3h-9v-3h-4v-5H9v8H2V13h15v-3h2V8h-2V7H2z"/></svg>
+ <button id="open" data-ico="open" title="Open .rt"></button>
+ <button id="save" data-ico="save" title="Download .rt"></button>
+ <button id="copy" data-ico="copy" title="Copy"></button>
+ <button id="reset" data-ico="reset" title="Reset"></button>
  <input type="file" accept=".rt,.rs,.txt" id="file" hidden>
- <div class="args"><label><span data-t="Function|Функция"></span><input id="entry" spellcheck="false" value="collatz" list="funcs"></label><datalist id="funcs"></datalist>
- <label><span data-t="Arguments|Аргументы"></span><input id="args" spellcheck="false" value="27" placeholder="—"></label></div>
+ <div class="spacer"></div>
+ <button id="lang" title="English / Русский"></button>
+ <button id="help" data-ico="help" data-tip="Guide|Справка"></button>
+ <a href="https://github.com/igorao79/rattlevm" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><svg data-i="code"></svg></a>
+</aside>
+<header>
+ <h1>RattleVM</h1><span class="slash">/</span>
+ <div class="pick"><select id="example" aria-label="Examples"></select><svg data-i="down"></svg></div>
+ <div class="spacer"></div>
+ <div class="invoke">
+  <label><span data-t="Function|Функция"></span><input id="entry" data-tip="Function|Функция" spellcheck="false" value="collatz" list="funcs"></label><datalist id="funcs"></datalist>
+  <label><span data-t="Args|Аргументы"></span><input id="args" data-tip="Arguments|Аргументы" spellcheck="false" value="27" placeholder="—"></label>
+ </div>
  <button id="run" data-ico="play"><span data-t="Run|Запуск"></span><kbd>⌘ ↵</kbd></button>
-</div>
-<div id="panes">
-<div id="left">
-<div class="tabrow"><div class="tab"><span class="filemark">◇</span><span id="filename">collatz.rt</span></div><span class="spacer"></span><div id="loc"></div><button id="copy" data-ico="copy" title="Copy"></button></div>
-<div id="editor">
-<div id="focusline"></div><pre id="gutter"></pre><pre id="colors"></pre>
-<textarea aria-label="Source code" wrap="off" id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="65536"></textarea>
-</div>
-<div id="console">
- <div class="row"><strong><svg data-i="terminal"></svg><span data-t="Output|Вывод"></span></strong><span id="status"></span></div>
- <div id="result" role="status"></div>
- <div id="metrics"></div>
-</div>
-</div>
-<div id="right">
-<div class="tabrow"><strong><svg data-i="activity"></svg><span data-t="Execution trace|Трассировка"></span></strong><div class="spacer"></div><span id="pos"></span></div>
-<div id="timeline">
- <div class="row"><div class="signal"><i></i><select id="watch" aria-label="Plot variable"></select><svg data-i="down"></svg><b id="watchVal"></b></div><code id="op"></code></div>
- <div id="graph"><canvas id="chart"></canvas><input aria-label="Step" type="range" min="0" max="1" id="slider"></div>
- <div class="row" id="controls"><button id="first" data-ico="first" title="Start"></button><button id="prev" data-ico="prev" title="Step back"></button><button id="play" title="Play"></button><button id="next" data-ico="next" title="Step forward"></button><button id="last" data-ico="last" title="End"></button><span class="spacer"></span><select id="speed" aria-label="Speed"><option>0.25×</option><option selected>1×</option><option>4×</option><option>16×</option></select></div>
-</div>
-<div id="tabs"><button id="varsTab" class="active" data-t="Variables|Переменные"></button><button id="asmTab" data-t="Bytecode|Байт-код"></button><button id="callsTab" data-t="Call stack|Вызовы"></button></div>
-<div id="values"></div>
-<div id="stack"><div class="row"><strong><svg data-i="layers"></svg><span data-t="Operand stack|Стек операндов"></span></strong><span id="depth"></span></div><div id="slots"></div></div>
-</div>
-</div>
+</header>
+<nav aria-label="Views">
+ <button id="sourceTab" data-t="Source|Код"></button>
+ <button id="asmTab" data-t="Bytecode|Байт-код"></button>
+ <button id="varsTab" data-t="State|Состояние"></button>
+</nav>
+<main id="panes">
+ <section id="left">
+  <div class="bar"><svg data-i="file"></svg><strong id="filename"></strong><span class="spacer"></span><span id="loc"></span></div>
+  <div id="editor">
+   <div id="focusline"></div><pre id="gutter"></pre><pre id="colors"></pre>
+   <textarea aria-label="Source code" wrap="off" id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="65536"></textarea>
+  </div>
+  <div id="console">
+   <div class="bar"><svg data-i="terminal"></svg><strong data-t="Output|Вывод"></strong><span class="spacer"></span><span id="status"></span></div>
+   <div id="result" role="status"></div>
+  </div>
+ </section>
+ <section id="middle">
+  <div class="bar"><svg data-i="list"></svg><strong data-t="Bytecode|Байт-код"></strong><span class="spacer"></span><code id="fn"></code></div>
+  <div id="listing"></div>
+ </section>
+ <section id="right">
+  <div id="locals">
+   <div class="bar"><svg data-i="vars"></svg><strong data-t="Variables|Переменные"></strong><span class="spacer"></span><button id="radix" data-tip="Switch decimal / hexadecimal|Переключить основание системы счисления">DEC</button></div>
+   <div id="values"></div>
+  </div>
+  <div id="stack">
+   <div class="bar"><svg data-i="layers"></svg><strong data-t="Operand stack|Стек операндов"></strong><span class="spacer"></span><span id="depth"></span></div>
+   <div id="slots"></div>
+   <div id="bits" hidden></div>
+  </div>
+  <div id="frames">
+   <div class="bar"><svg data-i="calls"></svg><strong data-t="Call stack|Вызовы"></strong><span class="spacer"></span><span id="count"></span></div>
+   <div id="calls"></div>
+  </div>
+ </section>
 </main>
-
-<footer><span><i></i><span id="engine">WebAssembly</span></span><span data-t="Runs locally|Работает локально"></span><div class="spacer"></div><span data-t="Rattle subset|Подмножество Rattle"></span><span>u32</span></footer>
-<dialog id="guide"><div class="row"><h2>RattleVM</h2><button id="close" data-ico="close" title="Close"></button></div><div id="instructions"></div></dialog>
-<div id="toast" hidden></div>
+<section id="timeline">
+ <div id="controls">
+  <div class="transport">
+   <button id="first" data-ico="first"></button><button id="prev" data-ico="prev"></button>
+   <button id="play" title="Play"></button><button id="next" data-ico="next"></button><button id="last" data-ico="last"></button>
+   <div class="pick"><select id="speed" aria-label="Speed"><option>0.25×</option><option selected>1×</option><option>4×</option><option>16×</option></select><svg data-i="down"></svg></div>
+  </div>
+  <span id="pos"></span><code id="op"></code>
+  <div class="spacer"></div>
+  <div class="signal"><svg data-i="activity"></svg><div class="pick"><select id="watch" aria-label="Plot variable"></select><svg data-i="down"></svg></div><b id="watchVal"></b></div>
+ </div>
+ <div id="graph"><canvas id="chart" aria-hidden="true"></canvas><input aria-label="Step" type="range" min="0" max="1" id="slider"></div>
+</section>
+<footer><span id="engine">WebAssembly</span><span data-t="Local execution|Локальное выполнение"></span><div class="spacer"></div><span id="metrics"></span><span>RattleVM 0.1.0</span></footer>
+<dialog id="guide"><div class="bar"><h2>RattleVM</h2><span class="spacer"></span><button id="close" data-ico="close" data-tip="Close|Закрыть"></button></div><div id="instructions"></div></dialog>
+<div id="toast" role="status" hidden></div>
 <script>'use strict';
 const $=id=>document.getElementById(id), text=(id,s)=>$(id).textContent=s;
 const samples={"bits": "// Clear the lowest active bit on every pass.\nfn popcount(mut x: u32) -> u32 {\n    let mut ones = 0;\n    while x > 0 {\n        x = x & (x - 1);\n        ones += 1;\n    }\n    ones\n}\n", "collatz": "// Count the steps until n reaches 1.\npub fn collatz(n: u32) -> u32 {\n    let mut value = n;\n    let mut steps = 0;\n\n    while value > 1 {\n        if value % 2 == 0 {\n            value /= 2;\n        } else {\n            value = 3 * value + 1;\n        }\n        steps += 1;\n    }\n\n    return steps;\n}\n", "factorial": "// Try 13 to trigger checked overflow.\nfn factorial(n: u32) -> u32 {\n    if n \u003c 2 {\n        return 1;\n    }\n    n * factorial(n - 1)\n}\n", "fibonacci": "// The first two terms are 0 and 1.\npub fn fib(n: u32) -> u32 {\n    if n == 0 { return 0; }\n    let mut a = 0;\n    let mut b = 1;\n    let mut i = 1;\n    while i \u003c n {\n        let next = a + b;\n        a = b;\n        b = next;\n        i += 1;\n    }\n    b\n}\n", "gcd": "// Euclid's algorithm.\npub fn gcd(mut a: u32, mut b: u32) -> u32 {\n    while b > 0 {\n        let rest = a % b;\n        a = b;\n        b = rest;\n    }\n    return a;\n}\n"};
 const paths={
  code:'M7 7 2 12l5 5m10-10 5 5-5 5M14 4l-4 16',
- book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1V20',
- folder:'M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17h.01',
+ file:'M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h5',
+ list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',
+ calls:'M4 3v6h6v6h6v6h5M10 3h10M16 9h5',
+ vars:'M7 4H5v6l-3 2 3 2v6h2M17 4h2v6l3 2-3 2v6h-2M10 9l4 6M14 9l-4 6',
  down:'M6 9l6 6 6-6',open:'M12 16V3M7 8l5-5 5 5M3 14v5q0 2 2 2h14q2 0 2-2v-5',
  save:'M12 3v13m-5-5 5 5 5-5M3 16v4h18v-4',reset:'M4 10a8.3 8.3 0 1 1 1 7 M4 4v6h6',
  play:'M6 4l13 8-13 8z',pause:'M6 5h3v14H6zM15 5h3v14h-3z',copy:'M8 8h12v13H8zM15 5V3H3v13h2',
@@ -160,7 +357,7 @@ const defs={
 };
 samples.blank='fn main() -> u32 {\n    return 42;\n}\n';
 const src=$('code'),slider=$('slider'),chart=$('chart'),pen=chart.getContext('2d'),store=new Map();
-let ru=false,doc='',log=[],asm=[],tab='vars',point=0,series=[],live=false,timer,info=null,error='',errorLine=0,lineNo=0,notice;
+let ru=false,doc='',log=[],asm=[],hex=false,point=0,series=[],live=false,timer,info=null,error='',errorLine=0,lineNo=0,notice;
 const tr=(a,b)=>ru?b:a;
 function toast(s){clearTimeout(notice);text('toast',s);$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,2200)}
 function language(){
@@ -171,11 +368,18 @@ function language(){
   if(!o){o=new Option('',k);$('example').add(o)}
   o.textContent=d[+ru]
  }
- for(let [k,a,b] of [['open','Open .rt','Открыть .rt'],['save','Download .rt','Скачать .rt'],['copy','Copy source','Копировать код'],['reset','Restore example','Вернуть пример'],['first','Start','В начало'],['last','End','В конец'],['prev','Previous step','Шаг назад'],['next','Next step','Шаг вперёд']])$(k).title=tr(a,b);
+ for(let [k,a,b] of [['open','Open .rt','Открыть .rt'],['save','Download .rt','Скачать .rt'],['copy','Copy source','Копировать код'],['reset','Restore example','Вернуть пример'],['first','Start','В начало'],['last','End','В конец'],['prev','Previous step','Шаг назад'],['next','Step forward','Шаг вперёд']])$(k).title=tr(a,b);
+ document.querySelectorAll('[data-tip]').forEach(e=>e.title=e.dataset.tip.split('|')[+ru]);
+ document.querySelectorAll('button[title],input[title]').forEach(e=>e.setAttribute('aria-label',e.title));
+ $('watch').setAttribute('aria-label',tr('Plot variable','Переменная на графике'));
+ $('example').setAttribute('aria-label',tr('Examples','Примеры'));
+ $('speed').setAttribute('aria-label',tr('Speed','Скорость'));
+ slider.setAttribute('aria-label',tr('Step','Шаг'));
+ src.setAttribute('aria-label',tr('Source code','Исходный код'));
  $('instructions').innerHTML=ru?
- '<p>Выберите пример или откройте свой файл .rt. Укажите имя функции и аргументы u32 через запятую. Допустимы числа от 0 до 4 294 967 295 и запись 0xFF.</p><p>⌘/Ctrl + Enter запускает программу. Вывод содержит окончательный результат. График и таблицы показывают состояние перед выбранной инструкцией. Выберите переменную, потяните график или используйте стрелки. Значение ещё не заполненного слота равно нулю.</p><p>Редактор хранит черновики только до закрытия страницы. Скачайте файл, чтобы сохранить изменения.</p><p>Это независимая реализация части синтаксиса Rattle. Она поддерживает u32, let mut, if/else, while, вызовы функций и битовые операции. Доказательства AnTT и стандартная библиотека не поддерживаются.</p>':
- '<p>Pick an example or open a .rt file. Enter the function name and comma-separated u32 arguments. Use 0 through 4,294,967,295 or hexadecimal like 0xFF.</p><p>Press ⌘/Ctrl + Enter to run. Output shows the final result. The chart and tables show state before the selected instruction. Choose a variable and drag across the plot or use the step buttons. Uninitialized slots display zero.</p><p>Drafts last until you close this page. Download your file to keep changes.</p><p>This independent Rattle subset supports u32 functions, let mut, if/else, while, function calls and bitwise operators. No AnTT proofs or standard library.</p>';
- if(doc){output();render(false)}
+ '<p>Выберите пример или откройте свой файл .rt. Укажите имя функции и аргументы u32 через запятую. Допустимы числа от 0 до 4 294 967 295 и запись 0xFF.</p><p>⌘/Ctrl + Enter запускает программу. Вывод содержит окончательный результат. График и таблицы показывают состояние перед выбранной инструкцией. Выберите переменную, потяните график или используйте стрелки. Значение ещё не заполненного слота равно нулю.</p><p>Нажмите на инструкцию, чтобы перейти к её ближайшему выполнению. Нажмите на переменную, чтобы построить график. Полоски под стеком показывают биты верхнего числа, от старшего к младшему.</p><p>Редактор хранит черновики только до закрытия страницы. Скачайте файл, чтобы сохранить изменения.</p><p>Это независимая реализация части синтаксиса Rattle. Она поддерживает u32, let mut, if/else, while, вызовы функций и битовые операции. Доказательства AnTT и стандартная библиотека не поддерживаются.</p>':
+ '<p>Pick an example or open a .rt file. Enter the function name and comma-separated u32 arguments. Use 0 through 4,294,967,295 or hexadecimal like 0xFF.</p><p>Press ⌘/Ctrl + Enter to run. Output shows the final result. The chart and tables show state before the selected instruction. Choose a variable and drag across the plot or use the step buttons. Uninitialized slots display zero.</p><p>Click an instruction to jump to its nearest execution. Click a variable to plot it. The strip below the stack shows the top value’s bits, most significant first.</p><p>Drafts last until you close this page. Download your file to keep changes.</p><p>This independent Rattle subset supports u32 functions, let mut, if/else, while, function calls and bitwise operators. No AnTT proofs or standard library.</p>';
+ if(doc){cursor();output();playbackLabel();render(false)}
 }
 function load(k,reset=false){
  if(doc&&!reset)store.set(doc,[src.value,$('entry').value,$('args').value]);
@@ -198,7 +402,7 @@ function highlight(){
  $('funcs').replaceChildren(...Array.from(src.value.matchAll(/\bfn\s+(\w+)/g),m=>new Option(m[1],m[1])));
  cursor();sync()
 }
-function cursor(){const left=src.value.slice(0,src.selectionStart);text('loc','Ln '+left.split('\n').length+'   Col '+(left.length-left.lastIndexOf('\n')))}
+function cursor(){const left=src.value.slice(0,src.selectionStart);text('loc',tr('Ln ','Стр. ')+left.split('\n').length+tr('   Col ','   Стлб. ')+(left.length-left.lastIndexOf('\n')))}
 function sync(){
  $('colors').style.transform='translate('+-src.scrollLeft+'px,'+-src.scrollTop+'px)';
  $('gutter').style.transform='translateY('+-src.scrollTop+'px)';
@@ -208,10 +412,16 @@ function sync(){
 function focusLine(n,follow){
  const h=parseFloat(getComputedStyle(src).lineHeight);
  lineNo=n;$('gutter').innerHTML=src.value.split('\n').map((s,i)=>i+1===n?'<b>'+n+'</b>':i+1).join('\n');
- if(n&&follow&&(n*h<src.scrollTop+12||n*h>src.scrollTop+src.clientHeight-25))src.scrollTop=n*h-src.clientHeight*.4;
+ if(n&&follow&&src.clientHeight&&(n*h<src.scrollTop+12||n*h>src.scrollTop+src.clientHeight-25))src.scrollTop=n*h-src.clientHeight*.4;
  sync()
 }
-function stop(){live=false;clearInterval(timer);$('play').innerHTML=icon('play');$('play').title=tr('Play trace','Воспроизвести')}
+function playbackLabel(){
+ const b=$('play');
+ b.innerHTML=icon(live?'pause':'play');
+ b.title=live?tr('Pause','Пауза'):tr('Play trace','Воспроизвести');
+ b.setAttribute('aria-label',b.title)
+}
+function stop(){live=false;clearInterval(timer);playbackLabel()}
 function clearData(){
  stop();info=null;log=[];asm=[];error='';errorLine=point=0;series=[];$('watch').replaceChildren();slider.max=1;slider.value=0
 }
@@ -234,10 +444,16 @@ function run(preview=false){
    slider.max=log.length-1;
    for(let v of [...vars,'$stack'])$('watch').add(new Option(v==='$stack'?'stack':v,v));
    if(vars.has(defs[doc][4]))$('watch').value=defs[doc][4];
-   point=preview&&doc==='collatz'?Math.floor(log.length*.56):log.length-1;
-   seriesData()
+   seriesData();
+   point=log.length-1;
+   if(preview&&doc==='collatz'){
+    const peak=series.reduce((a,b)=>Math.max(a,b),0);
+    const storeIndex=log.findIndex(t=>t.op==='store value'&&t.stack.at(-1)===peak);
+    if(storeIndex>=0)point=storeIndex
+   }
  }catch(e){error=e.message;errorLine=+(error.match(/(?:line |:)(\d+):/)?.[1]||0)}
- output();render(true)
+ if(error||(!preview&&innerWidth<=740))document.body.dataset.pane='left';
+ output();render(true);layout()
 }
 function output(){
  $('result').replaceChildren();$('status').classList.toggle('error',!!error);
@@ -245,7 +461,7 @@ function output(){
    text('status',error?tr('Error','Ошибка'):tr('Edited','Изменено'));
    const e=document.createElement(error?'em':'span');e.textContent=error||tr('Run to refresh the trace.','Запустите код, чтобы обновить трассировку.');$('result').append(e);text('metrics','');return
  }
- text('status',tr('✓ Completed','✓ Выполнено'));
+ text('status',tr('Completed','Выполнено'));
  const label=document.createElement('span'),b=document.createElement('b');
  label.textContent=info.entry+'('+info.args.join(', ')+') →';b.textContent=info.value;$('result').append(label,b);
  text('metrics',tr('Instructions','Инструкций')+' '+info.instructions+'    ·    '+tr('Calls','Вызовов')+' '+info.calls+'    ·    u32')
@@ -255,66 +471,151 @@ function seriesData(){
  series=log.map(t=>value=key==='$stack'?t.stack.length:(t.v[key]??value))
 }
 function plot(){
- let w=chart.clientWidth,h=chart.clientHeight;if(!w||!h)return;
+ const w=chart.clientWidth,h=chart.clientHeight;
+ if(!w||!h)return;
  const d=Math.min(2,devicePixelRatio||1);
  if(chart.width!==Math.round(w*d)||chart.height!==Math.round(h*d)){chart.width=Math.round(w*d);chart.height=Math.round(h*d)}
  pen.setTransform(d,0,0,d,0,0);pen.clearRect(0,0,w,h);
- const high=Math.max(1,...series),top=11,bottom=h-13;
- pen.strokeStyle='#34353e';pen.lineWidth=1;pen.setLineDash([3,4]);
- for(let i=0;i<5;i++){let y=top+(bottom-top)*i/4;pen.beginPath();pen.moveTo(0,y);pen.lineTo(w,y);pen.stroke()}
- pen.setLineDash([]);if(!series.length)return;
- const X=i=>5+(w-10)*i/Math.max(1,series.length-1),Y=i=>bottom-(bottom-top)*series[i]/high;
- const grad=pen.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#ff9e565c');grad.addColorStop(1,'#ff9e5604');
- pen.beginPath();pen.moveTo(X(0),Y(0));
- for(let i=1;i<series.length;i++)if(series[i]!==series[i-1]||i===series.length-1){pen.lineTo(X(i-1),Y(i-1));pen.lineTo(X(i),Y(i))}
- pen.lineJoin='round';pen.strokeStyle='#ffa260';pen.lineWidth=1.65;pen.stroke();
- pen.lineTo(X(series.length-1),bottom);pen.lineTo(X(0),bottom);pen.closePath();pen.fillStyle=grad;pen.fill();
- let x=X(point),y=Y(point);
- pen.beginPath();pen.moveTo(x,2);pen.lineTo(x,h-2);pen.lineWidth=1;pen.strokeStyle='#ffe3caad';pen.stroke();
- pen.beginPath();pen.arc(x,y,5,0,Math.PI*2);pen.fillStyle='#ff974f';pen.fill();pen.lineWidth=2;pen.strokeStyle='white';pen.stroke()
+ if(!series.length)return;
+ pen.font='11px Menlo, Consolas, monospace';
+ const high=series.reduce((a,b)=>Math.max(a,b),1);
+ const left=Math.ceil(pen.measureText(String(high)).width)+13,right=w-15,top=12,base=h-24;
+ slider.style.left=left+'px';slider.style.width='calc(100% - '+(left+15)+'px)';
+ const end=series.length-1;
+ const X=i=>left+(right-left)*i/Math.max(1,end),Y=v=>base-(base-top)*v/high;
+ function rule(x,y,u,v,c){
+  pen.strokeStyle=c;pen.lineWidth=1;pen.beginPath();pen.moveTo(x,y);pen.lineTo(u,v);pen.stroke()
+ }
+ const rows=Math.min(high,h<135?2:4);
+ pen.fillStyle='#9a9da3';pen.textAlign='right';
+ for(let n=0;n<=rows;n++){
+  const v=Math.round(high*n/rows),y=Math.round(Y(v))+.5;
+  rule(left,y,right,y,'#2c2e31');pen.fillText(v,left-11,y+3)
+ }
+ const step=Math.max(1,end/Math.max(1,Math.floor((right-left)/90)));
+ const unit=10**Math.floor(Math.log10(step));
+ const interval=[1,2,2.5,5,10].map(x=>Math.ceil(x*unit)).find(n=>n>=step);
+ const cursor=X(point),label=String(point+1),box=pen.measureText(label).width+14;
+ const pos=Math.max(box/2,Math.min(w-box/2,cursor));
+ pen.textAlign='center';
+ const ticks=[0];
+ for(let i=interval-1;i<end;i+=interval){
+  if(X(i)-X(0)>46&&X(end)-X(i)>46)ticks.push(i)
+ }
+ if(end)ticks.push(end);
+ for(const i of ticks){
+  const x=Math.round(X(i))+.5;
+  rule(x,top,x,base+4,'#26282b');
+  if(Math.abs(x-pos)>(box+pen.measureText(String(i+1)).width)/2+4)pen.fillText(i+1,x,h-6)
+ }
+ pen.beginPath();pen.moveTo(left,Y(series[0]));
+ for(let i=1;i<=end;i++){
+  if(series[i]===series[i-1])continue;
+  pen.lineTo(X(i),Y(series[i-1]));pen.lineTo(X(i),Y(series[i]))
+ }
+ pen.lineTo(X(end),Y(series[end]));
+ pen.lineJoin='round';pen.strokeStyle='#ff995d';pen.lineWidth=1.45;pen.stroke();
+ rule(cursor,2,cursor,base+5,'#ffb77f');
+ pen.beginPath();pen.arc(cursor,Y(series[point]),4,0,2*Math.PI);pen.fillStyle='#ffb77f';pen.fill();
+ pen.lineWidth=1.5;pen.strokeStyle='#141517';pen.stroke();
+ pen.fillStyle='#ffd6b6';pen.fillText(label,pos,h-6)
 }
-function row(cells,cls=''){
- const el=document.createElement('div');el.className='line '+cls;
- for(let s of cells){let node=document.createElement('span');node.textContent=s;node.title=s;el.append(node)}
- $('values').append(el);return el
+function cell(parent,value,tag='span'){
+ const e=document.createElement(tag);e.textContent=value;parent.append(e);return e
 }
+function row(parent,interactive=false){
+ const el=document.createElement(interactive?'button':'div');
+ el.className='line';$(parent).append(el);return el
+}
+function centerListing(){
+ const box=$('listing'),el=box.querySelector('.current');
+ if(!box.clientHeight)return;
+ if(!el){box.style.marginBottom='';return}
+ const h=el.getBoundingClientRect().height;
+ // Snap the listing to whole rows, leaving the scroll area usable by hand.
+ const available=box.clientHeight+parseFloat(getComputedStyle(box).marginBottom);
+ const rows=Math.max(1,Math.floor(available/h));
+ box.style.marginBottom=Math.max(0,available-rows*h)+'px';
+ box.scrollTop=el.offsetTop-Math.floor(rows/2)*h
+}
+let listed=null,listedFn='';
+function instructions(t,follow){
+ const box=$('listing');
+ if(listed!==asm||listedFn!==t?.fn){
+  listed=asm;listedFn=t?.fn;box.replaceChildren();
+  if(!t)return;
+  const hits=new Map();
+  log.forEach((step,i)=>{
+   if(step.fn!==t.fn)return;
+   const pc=+step.pc;
+   if(!hits.has(pc))hits.set(pc,[]);
+   hits.get(pc).push(i)
+  });
+  for(const a of asm){
+   if(a.name!==t.fn)continue;
+   const parts=a.s.match(/^(\d+)\s+L(\d+)\s+([a-zA-Z]+)(.*)/);
+   if(!parts)continue;
+   const [,pc,line,op,arg]=parts,el=row('listing',true),indices=hits.get(+pc);
+   el.classList.add('asm');el.dataset.pc=+pc;
+   cell(el,pc);cell(cell(el,op),arg,'i');cell(el,'L'+line);
+   el.disabled=!indices;
+   if(indices)el.onclick=()=>seek(indices.reduce((best,i)=>Math.abs(i-point)<Math.abs(best-point)?i:best))
+  }
+ }
+ if(!t)return;
+ const current=box.querySelector('[data-pc="'+Number(t.pc)+'"]');
+ box.querySelector('.current')?.classList.remove('current');
+ current?.classList.add('current');
+ if(follow)centerListing()
+}
+const format=n=>hex?'0x'+n.toString(16).toUpperCase().padStart(8,'0'):String(n);
 function render(follow=true){
  const t=log[point],total=log.length;
- for(let k of ['first','prev'])$(k).disabled=point===0;
- for(let k of ['last','next'])$(k).disabled=point>=total-1;
+ for(const k of ['first','prev'])$(k).disabled=point===0;
+ for(const k of ['last','next'])$(k).disabled=point>=total-1;
  $('play').disabled=slider.disabled=$('watch').disabled=!t;
- if(!live)stop();
  slider.value=point;
- text('pos',t?tr('Step ','Шаг ')+(point+1)+' / '+total:'—');
- text('watchVal',series[point]??'');text('op',t?t.fn+' · '+t.op:'');
- focusLine(t?.line||errorLine,follow);plot();
- $('values').replaceChildren();$('slots').replaceChildren();
- text('depth',t?t.stack.length:'');
- for(let name of ['vars','calls','asm'])$(name+'Tab').classList.toggle('active',name===tab);
- if(!t)return;
- if(tab==='vars'){
-   row([tr('Name','Имя'),tr('Type','Тип'),tr('Value','Значение')],'head');
-   for(let [k,v] of Object.entries(t.v))row([k,'u32',v]);
- }else if(tab==='calls'){
-   row([tr('Frame','Кадр'),tr('Level','Уровень'),tr('State','Статус')],'head');
-   t.calls.forEach((fn,i)=>row([fn,i,i===t.calls.length-1?tr('Running','Выполняется'):tr('Waiting','Ожидает')]))
- }else{
-   let sel;
-   row(['PC',tr('Source','Строка'),tr('Instruction','Инструкция')],'head asm');
-   for(let a of asm){
-     if(a.name!==t.fn||a.s.startsWith('fn '))continue;
-     let parts=a.s.match(/^(\d+)\s+L(\d+)\s+(.+)/);if(!parts)continue;
-     const active=+parts[1]===+t.pc;
-     let el=row([parts[1],parts[2],parts[3]],'asm'+(active?' current':''));
-     if(active)sel=el
-   }
-   if(sel)$('values').scrollTop=sel.offsetTop-$('values').offsetTop-$('values').clientHeight*.45;
+ text('pos',t?(point+1)+' / '+total:'—');
+ slider.setAttribute('aria-valuetext',$('pos').textContent);
+ text('watchVal',series[point]??'');text('op',t?t.op:'');
+ if(t?.op.startsWith('store ')){
+  const key=t.op.slice(6),next=log[point+1];
+  if(next?.fn===t.fn&&key in next.v)cell($('op'),format(t.v[key])+' → '+format(next.v[key]),'b')
  }
- if(t.stack.length){
-   for(let n of t.stack){let c=document.createElement('code');c.textContent=n;$('slots').append(c)}
-   $('slots').scrollLeft=$('slots').scrollWidth
- }else{
-   const empty=document.createElement('span');empty.className='empty';empty.textContent=tr('Empty','Пусто');$('slots').append(empty)
+ text('fn',t?t.fn+'()':'');text('depth',t?t.stack.length:'');text('count',t?t.calls.length:'');
+ focusLine(t?.line||errorLine,follow);plot();instructions(t,follow);
+ for(const id of ['values','slots','calls','bits'])$(id).replaceChildren();
+ $('bits').hidden=true;
+ if(!t)return;
+ for(const [k,v] of Object.entries(t.v)){
+  const el=row('values',true);
+  cell(el,k).title=k;cell(el,'u32');cell(el,format(v));
+  el.classList.toggle('selected',k===$('watch').value);
+  el.setAttribute('aria-pressed',k===$('watch').value);
+  el.title=tr('Plot ','На графике ')+k;
+  el.onclick=()=>{$('watch').value=k;$('watch').onchange()}
+ }
+ function empty(parent){
+  cell($(parent),tr('Empty','Пусто')).className='empty'
+ }
+ if(!$('values').childElementCount)empty('values');
+ for(let i=t.calls.length-1;i>=0;i--){
+  const el=row('calls');
+  cell(el,'#'+i).className='index';cell(el,t.calls[i]+'()');
+  cell(el,i===t.calls.length-1?tr('Current','Текущий'):tr('Waiting','Ожидает'),'small')
+ }
+ if(!t.stack.length){empty('slots');return}
+ for(let i=t.stack.length-1;i>=0;i--){
+  const el=row('slots');
+  cell(el,'['+i+']').className='index';
+  cell(el,i===t.stack.length-1?tr('Top','Вершина'):'','small');cell(el,format(t.stack[i]),'code')
+ }
+ const bits=$('bits'),binary=t.stack.at(-1).toString(2).padStart(32,'0');
+ bits.hidden=false;bits.title=binary.match(/.{8}/g).join(' ');
+ bits.setAttribute('aria-label',bits.title);bits.setAttribute('role','img');
+ for(const byte of bits.title.split(' ')){
+  const group=cell(bits,'');
+  for(const bit of byte)cell(group,'','i').className=bit==='1'?'on':''
  }
 }
 function seek(i){stop();point=Math.max(0,Math.min(log.length-1,i));render()}
@@ -322,7 +623,7 @@ function toggle(){
  if(live){stop();return}
  if(!log.length)return;
  if(point>=log.length-1)point=0;
- live=true;$('play').innerHTML=icon('pause');$('play').title=tr('Pause','Пауза');
+ live=true;playbackLabel();
  let carry=0;
  timer=setInterval(()=>{
    carry+=parseFloat($('speed').value)*Math.max(1,log.length/280);
@@ -355,28 +656,34 @@ $('save').onclick=()=>{
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(src.value);toast(tr('Code copied','Код скопирован'))}catch{src.select();toast(tr('Press ⌘C or Ctrl+C','Нажмите ⌘C или Ctrl+C'))}};
 $('first').onclick=()=>seek(0);$('prev').onclick=()=>seek(point-1);$('last').onclick=()=>seek(log.length-1);$('next').onclick=()=>seek(point+1);
 slider.oninput=()=>seek(+slider.value);
-for(let name of ['vars','calls','asm'])$(name+'Tab').onclick=()=>{tab=name;render(false)};
-window.addEventListener('resize',()=>{sync();plot()});
+const panes={sourceTab:'left',asmTab:'middle',varsTab:'right'};
+function layout(){
+ const pane=document.body.dataset.pane;
+ for(const [id,name] of Object.entries(panes)){
+   const active=name===(innerWidth>740&&pane==='left'?'right':pane);
+   $(id).classList.toggle('active',active);
+   $(id).setAttribute('aria-pressed',active)
+ }
+ focusLine(lineNo,true);plot();centerListing()
+}
+for(const [id,name] of Object.entries(panes))$(id).onclick=()=>{document.body.dataset.pane=name;layout()};
+$('radix').onclick=()=>{hex=!hex;text('radix',hex?'HEX':'DEC');render(false)};
+window.addEventListener('resize',layout);
+if(!/Mac|iPhone|iPad/.test(navigator.platform))document.querySelector('kbd').textContent='Ctrl ↵';
 document.addEventListener('keydown',e=>{
  if($('guide').open)return;
- if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();run()}
+ if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();run();return}
  if(e.key==='Enter'&&[ $('entry'),$('args') ].includes(e.target))run();
- if(e.target===document.body&&log.length){if(e.key==='ArrowLeft')seek(point-1);if(e.key==='ArrowRight')seek(point+1)}
+ if(!e.target.matches('input,textarea,select')&&log.length){if(e.key==='ArrowLeft')seek(point-1);if(e.key==='ArrowRight')seek(point+1)}
 });
 // Deep links only select a built-in example. No code is read from the URL.
 language();
-if (location.hash==='#collatz-store') {
-  load('collatz');
-  const peak = Math.max(...series);
-  const storeIndex = log.findIndex(t=>t.op==='store value' && t.stack.at(-1)===peak);
-  if (storeIndex>=0) seek(storeIndex);
-} else if (location.hash==='#factorial') {
-  load('factorial');
-  const nested = log.findIndex(t=>t.calls.length===4);
-  if (nested>=0) {tab='calls';seek(nested)}
-} else {
-  load('collatz');
-}
+if(location.hash==='#factorial'){
+ load('factorial');
+ const nested=log.findIndex(t=>t.calls.length===4);
+ if(nested>=0){document.body.dataset.pane='right';seek(nested)}
+}else load('collatz');
+layout();
 </script></body></html>
 
 <!--
