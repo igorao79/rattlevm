@@ -5,7 +5,7 @@
 
 Step through a function one bytecode instruction at a time. RattleVM records each run so you can rewind to the exact instruction that changed a variable.
 
-**[Try the debugger at step 1,572](https://igorao79.github.io/rattlevm/#collatz-store)** · [Download the CLI](https://github.com/igorao79/rattlevm/releases) · [Русский](README.ru.md)
+**[Try the debugger at step 1,572](https://igorao79.github.io/rattlevm/#collatz-store)** · [Installation and examples](https://igorao79.github.io/rattlevm/guide/) · [Download the CLI](https://github.com/igorao79/rattlevm/releases) · [Русский](README.ru.md)
 
 [![The debugger replays a Collatz loop and pauses before storing 9232 in the local variable value.](https://igorao79.github.io/rattlevm/trace.gif)](https://igorao79.github.io/rattlevm/#collatz-store)
 

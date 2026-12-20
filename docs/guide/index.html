@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RattleVM guide – run a subset of Rattle on macOS and in a browser</title>
+<meta name="description" content="Install the Rust CLI with Homebrew, trace a Collatz loop and inspect recursive calls. Learn which Rattle features RattleVM supports and where its limits are.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://igorao79.github.io/rattlevm/guide/">
+<link rel="alternate" hreflang="en" href="https://igorao79.github.io/rattlevm/guide/">
+<link rel="alternate" hreflang="ru" href="https://igorao79.github.io/rattlevm/ru/">
+<link rel="alternate" hreflang="x-default" href="https://igorao79.github.io/rattlevm/guide/">
+<link rel="stylesheet" href="../guide.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://igorao79.github.io/rattlevm/guide/">
+<meta property="og:title" content="RattleVM guide – run a subset of Rattle on macOS and in a browser">
+<meta property="og:description" content="Install the Rust CLI with Homebrew, trace a Collatz loop and inspect recursive calls. Learn which Rattle features RattleVM supports and where its limits are.">
+<meta property="og:image" content="https://igorao79.github.io/rattlevm/trace.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "RattleVM guide – run a subset of Rattle on macOS and in a browser",
+  "description": "Install the Rust CLI with Homebrew, trace a Collatz loop and inspect recursive calls. Learn which Rattle features RattleVM supports and where its limits are.",
+  "inLanguage": "en",
+  "url": "https://igorao79.github.io/rattlevm/guide/",
+  "image": "https://igorao79.github.io/rattlevm/trace.png",
+  "author": {
+    "@type": "Person",
+    "name": "igorao79",
+    "url": "https://github.com/igorao79"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "RattleVM",
+    "codeRepository": "https://github.com/igorao79/rattlevm",
+    "programmingLanguage": "Rust",
+    "license": "https://github.com/igorao79/rattlevm/blob/main/LICENSE"
+  }
+}</script>
+</head>
+<body>
+<header><a class="home" href="../"><img src="../icon.svg" alt="">RattleVM</a>
+<nav><a href="../ru/" lang="ru">Русский</a><a href="https://github.com/igorao79/rattlevm">GitHub</a></nav></header>
+<main>
+<article>
+<h1>Debug a Rattle function in your browser or on a Mac</h1>
+<p class="intro">RattleVM is an open-source interpreter written in Rust. It runs a small subset of <a href="https://github.com/anthropics/rattle">Rattle</a> using its own bytecode. The browser debugger runs locally with WebAssembly. The command-line tool can print the same trace to a file.</p>
+<p><a href="../#collatz-store">Open the debugger at step 1,572 →</a></p>
+<h2 id="trace">Step through a write</h2>
+<p>In the Collatz example, the following assignment runs when the current number is odd.</p>
+<pre><code>value = 3 * value + 1;</code></pre>
+<p>The variable holds 3077. Multiplication and addition have already put 9232 on the stack. Press the right arrow once to execute <code>store value</code>. The stack empties and the variable becomes 9232. Press the left arrow to rewind.</p>
+<figure><a href="../trace.png"><img src="../trace.png" width="1200" height="760" alt="Debugger paused at line 10 with 3077 in value and 9232 on the stack"></a>
+<figcaption>Step 1,572 of 2,271. Each row records the state before the instruction runs.</figcaption></figure>
+<p><a href="https://github.com/igorao79/rattlevm/blob/main/guides/rewind.md">How to find this write among 41 executions of the instruction</a></p>
+<h2 id="install">Install on macOS</h2>
+<p>With Homebrew installed, run these commands in Terminal. The first command uses the project’s own Homebrew tap.</p>
+<pre><code>brew install igorao79/rattlevm/rattlevm
+rattlevm --version</code></pre>
+<p>For macOS, Linux and Windows, see the <a href="https://github.com/igorao79/rattlevm/releases">release downloads</a>. To work offline in a browser, save <a href="../index.html" download="RattleVM-Playground.html">RattleVM-Playground.html</a> and open the file with JavaScript and WebAssembly enabled.</p>
+<h2 id="cli">CLI example</h2>
+<p>Save this function as <code>double.rt</code>.</p>
+<pre><code>fn double(x: u32) -&gt; u32 {
+    x * 2
+}</code></pre>
+<pre><code>rattlevm check double.rt
+rattlevm run double.rt double 21
+rattlevm trace double.rt double 21</code></pre>
+<p>The second command prints 42. The third records each instruction and prints the result on the last line. <code>check</code> only checks whether RattleVM accepts this source.</p>
+<h2 id="calls">Recursive calls</h2>
+<p><a href="../#factorial">Open factorial at step 28</a>. Step back once. The caller has 7 and 6 on its stack. Step forward again. The fourth call now has its own local argument, <code>n = 6</code>. The caller keeps 7 for the multiplication after the return.</p>
+<h2 id="limits">Language support</h2>
+<p>RattleVM supports <code>u32</code>, <code>let mut</code>, <code>if/else</code>, <code>while</code>, checked arithmetic, bitwise operations, function calls and recursion. Each run has a budget of 32,768 instructions and up to 48 call frames.</p>
+<p>RattleVM is independent of Anthropic. It does not implement the full Rattle compiler, standard library, contracts or AnTT proof checking. A trace describes one execution. Use trusted source files.</p>
+</article>
+<aside><nav><strong>In this guide</strong>
+<a href="#trace">Step through a write</a>
+<a href="#install">Install on macOS</a>
+<a href="#cli">CLI example</a>
+<a href="#calls">Recursive calls</a>
+<a href="#limits">Language support</a>
+</nav></aside>
+</main>
+<footer><a href="../">Open the debugger →</a><a href="https://github.com/igorao79/rattlevm/tree/main/examples">Source examples</a><a href="https://github.com/igorao79/rattlevm/blob/main/LICENSE">MIT</a><a href="../sitemap.xml">Sitemap</a></footer>
+</body></html>

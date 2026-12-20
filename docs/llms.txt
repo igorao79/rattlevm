@@ -1,0 +1,16 @@
+# RattleVM
+
+> RattleVM is an independent Rust interpreter, CLI and WebAssembly debugger for a small subset of Anthropic's Rattle language. It executes u32 functions on its own bytecode. It does not verify contracts or AnTT proofs.
+
+## Documentation
+
+- [English guide](https://igorao79.github.io/rattlevm/guide/): Homebrew installation, supported syntax, CLI and examples.
+- [Руководство на русском](https://igorao79.github.io/rattlevm/ru/): установка на macOS, команды, примеры и ограничения.
+- [Source and Rust library usage](https://github.com/igorao79/rattlevm): MIT license, tests and build instructions.
+- [Releases](https://github.com/igorao79/rattlevm/releases): CLI and offline browser debugger.
+
+## Reproducible examples
+
+- [Browser debugger](https://igorao79.github.io/rattlevm/): run and rewind a recorded program locally.
+- [Collatz trace](https://github.com/igorao79/rattlevm/blob/main/guides/rewind.md): follow a store instruction through a loop, with trace rows and reproduction commands.
+- [Factorial source](https://github.com/igorao79/rattlevm/blob/main/examples/factorial.rt): recursion with checked u32 multiplication.

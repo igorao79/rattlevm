@@ -2,7 +2,7 @@
 
 Независимый интерпретатор части синтаксиса Rust-диалекта [Rattle](https://github.com/anthropics/rattle). Он выполняет функции с числами u32, показывает байт-код и записывает ход выполнения. Контракты и доказательства AnTT не поддерживаются.
 
-**[Открыть отладчик на шаге 1572](https://igorao79.github.io/rattlevm/#collatz-store)** · [Посмотреть четыре вложенных вызова факториала](https://igorao79.github.io/rattlevm/#factorial)
+**[Открыть отладчик на шаге 1572](https://igorao79.github.io/rattlevm/#collatz-store)** · [Установка и примеры](https://igorao79.github.io/rattlevm/ru/) · [Посмотреть четыре вложенных вызова факториала](https://igorao79.github.io/rattlevm/#factorial)
 
 [![Перемотка цикла Коллатца до записи числа 9232](https://igorao79.github.io/rattlevm/trace.gif)](https://igorao79.github.io/rattlevm/#collatz-store)
 

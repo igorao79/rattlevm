@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RattleVM — как запустить подмножество Rattle на Mac и в браузере</title>
+<meta name="description" content="Установка RattleVM через Homebrew, пошаговая отладка цикла Коллатца и рекурсии. Примеры команд, поддерживаемые конструкции Rattle и ограничения интерпретатора.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://igorao79.github.io/rattlevm/ru/">
+<link rel="alternate" hreflang="en" href="https://igorao79.github.io/rattlevm/guide/">
+<link rel="alternate" hreflang="ru" href="https://igorao79.github.io/rattlevm/ru/">
+<link rel="alternate" hreflang="x-default" href="https://igorao79.github.io/rattlevm/guide/">
+<link rel="stylesheet" href="../guide.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://igorao79.github.io/rattlevm/ru/">
+<meta property="og:title" content="RattleVM — как запустить подмножество Rattle на Mac и в браузере">
+<meta property="og:description" content="Установка RattleVM через Homebrew, пошаговая отладка цикла Коллатца и рекурсии. Примеры команд, поддерживаемые конструкции Rattle и ограничения интерпретатора.">
+<meta property="og:image" content="https://igorao79.github.io/rattlevm/trace.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "RattleVM — как запустить подмножество Rattle на Mac и в браузере",
+  "description": "Установка RattleVM через Homebrew, пошаговая отладка цикла Коллатца и рекурсии. Примеры команд, поддерживаемые конструкции Rattle и ограничения интерпретатора.",
+  "inLanguage": "ru",
+  "url": "https://igorao79.github.io/rattlevm/ru/",
+  "image": "https://igorao79.github.io/rattlevm/trace.png",
+  "author": {
+    "@type": "Person",
+    "name": "igorao79",
+    "url": "https://github.com/igorao79"
+  },
+  "about": {
+    "@type": "SoftwareSourceCode",
+    "name": "RattleVM",
+    "codeRepository": "https://github.com/igorao79/rattlevm",
+    "programmingLanguage": "Rust",
+    "license": "https://github.com/igorao79/rattlevm/blob/main/LICENSE"
+  }
+}</script>
+</head>
+<body>
+<header><a class="home" href="../"><img src="../icon.svg" alt="">RattleVM</a>
+<nav><a href="../guide/" lang="en">English</a><a href="https://github.com/igorao79/rattlevm">GitHub</a></nav></header>
+<main>
+<article>
+<h1>Как отладить функцию на Rattle в браузере и на Mac</h1>
+<p class="intro">RattleVM — интерпретатор с открытым исходным кодом на Rust. Он поддерживает часть языка <a href="https://github.com/anthropics/rattle">Rattle</a> и выполняет собственный байт-код. В браузере отладчик работает локально через WebAssembly. В терминале ту же трассу можно сохранить в файл.</p>
+<p><a href="../#collatz-store">Открыть отладчик на шаге 1572 →</a></p>
+<h2 id="trace">Запись в переменную</h2>
+<p>В примере с последовательностью Коллатца эта строка выполняется для нечётных чисел.</p>
+<pre><code>value = 3 * value + 1;</code></pre>
+<p>В переменной пока 3077. После умножения и сложения в стеке уже лежит 9232. Нажмите стрелку вправо, чтобы выполнить <code>store value</code>. Стек опустеет, а в переменной появится 9232. Вернитесь на шаг назад стрелкой влево.</p>
+<figure><a href="../trace.png"><img src="../trace.png" width="1200" height="760" alt="Отладчик перед записью на строке 10. В переменной 3077, в стеке 9232"></a>
+<figcaption>Шаг 1572 из 2271. Каждая запись показывает состояние перед выполнением инструкции.</figcaption></figure>
+<p><a href="https://github.com/igorao79/rattlevm/blob/main/guides/rewind.ru.md">Как найти нужный момент среди 41 выполнения инструкции</a></p>
+<h2 id="install">Установка на macOS</h2>
+<p>Если Homebrew уже установлен, выполните в Терминале две команды. Первая устанавливает утилиту из репозитория формул проекта.</p>
+<pre><code>brew install igorao79/rattlevm/rattlevm
+rattlevm --version</code></pre>
+<p>Сборки для macOS, Linux и Windows доступны на <a href="https://github.com/igorao79/rattlevm/releases">странице релизов</a>. Для работы без интернета сохраните <a href="../index.html" download="RattleVM-Playground.html">RattleVM-Playground.html</a> и откройте файл в браузере с поддержкой JavaScript и WebAssembly.</p>
+<h2 id="cli">Пример в терминале</h2>
+<p>Сохраните функцию в файл <code>double.rt</code>.</p>
+<pre><code>fn double(x: u32) -&gt; u32 {
+    x * 2
+}</code></pre>
+<pre><code>rattlevm check double.rt
+rattlevm run double.rt double 21
+rattlevm trace double.rt double 21</code></pre>
+<p>Вторая команда выведет 42. Третья покажет каждую инструкцию, а в последней строке выведет результат. <code>check</code> проверяет лишь то, принимает ли этот интерпретатор исходный код.</p>
+<h2 id="calls">Рекурсивные вызовы</h2>
+<p><a href="../#factorial">Откройте факториал на шаге 28</a>. Вернитесь на шаг назад. В стеке вызывающей функции лежат числа 7 и 6. Снова сделайте шаг вперёд. У четвёртого вызова свой аргумент <code>n = 6</code>. Число 7 понадобится вызывающей функции для умножения после возврата.</p>
+<h2 id="limits">Возможности языка</h2>
+<p>RattleVM поддерживает <code>u32</code>, <code>let mut</code>, <code>if/else</code>, <code>while</code>, арифметику с проверкой переполнения, битовые операции, вызовы функций и рекурсию. На один запуск отводится 32 768 инструкций и до 48 кадров вызовов.</p>
+<p>RattleVM — независимый от Anthropic проект. Полный компилятор Rattle, стандартная библиотека, контракты и проверка доказательств AnTT не реализованы. Трасса описывает один запуск. Используйте исходники, которым доверяете.</p>
+</article>
+<aside><nav><strong>В руководстве</strong>
+<a href="#trace">Запись в переменную</a>
+<a href="#install">Установка на macOS</a>
+<a href="#cli">Пример в терминале</a>
+<a href="#calls">Рекурсивные вызовы</a>
+<a href="#limits">Возможности языка</a>
+</nav></aside>
+</main>
+<footer><a href="../">Открыть отладчик →</a><a href="https://github.com/igorao79/rattlevm/tree/main/examples">Примеры кода</a><a href="https://github.com/igorao79/rattlevm/blob/main/LICENSE">MIT</a><a href="../sitemap.xml">Карта сайта</a></footer>
+</body></html>

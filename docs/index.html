@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RattleVM Playground · Step through bytecode in your browser</title>
-<meta name="description" content="Step through u32 functions in a small subset of Rattle. Inspect variables, the operand stack and bytecode locally using WebAssembly.">
+<title>RattleVM – Rattle subset interpreter and bytecode debugger</title>
+<meta name="description" content="Run a subset of Rattle in your browser. Step through bytecode, rewind variable changes and inspect the stack. Try the WebAssembly debugger or install the Rust CLI.">
 <meta property="og:title" content="RattleVM · A visual debugger for a subset of Rattle">
 <meta property="og:description" content="Rewind a program one instruction at a time. See when the stack and a variable hold different values.">
 <meta property="og:type" content="website">
@@ -10,7 +10,36 @@
 <meta property="og:image:height" content="760">
 <meta property="og:image:alt" content="RattleVM paused before a store instruction. The stack holds 9232 and value still holds 3077.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://igorao79.github.io/rattlevm/"><style>:root {
+<link rel="canonical" href="https://igorao79.github.io/rattlevm/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyOCAyOCIgYXJpYS1oaWRkZW49InRydWUiIGZpbGw9IiNmZjk2NTYiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIgMmgxN3YzaDR2NGgzdjZoLTR2M2gtNHYzaDV2M2gzdjNoLTl2LTNoLTR2LTVIOXY4SDJWMTNoMTV2LTNoMlY4aC0yVjdIMnoiLz48L3N2Zz4K">
+<link rel="help" href="https://igorao79.github.io/rattlevm/guide/">
+<meta name="robots" content="max-image-preview:large">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "@id": "https://igorao79.github.io/rattlevm/#app",
+  "name": "RattleVM",
+  "url": "https://igorao79.github.io/rattlevm/",
+  "description": "An independent interpreter and bytecode debugger for a small subset of Rattle with u32 functions.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "browserRequirements": "JavaScript and WebAssembly",
+  "isAccessibleForFree": true,
+  "license": "https://github.com/igorao79/rattlevm/blob/main/LICENSE",
+  "screenshot": "https://igorao79.github.io/rattlevm/trace.png",
+  "inLanguage": [
+    "en",
+    "ru"
+  ],
+  "softwareVersion": "0.1.0",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<noscript><style>body[data-pane]{display:block;height:auto;min-width:0}body> :not(noscript){display:none!important}#fallback{display:block;max-width:680px;margin:auto;padding:6vw;font:17px/1.6 system-ui}#fallback a{display:inline;color:var(--accent)}</style></noscript>
+<style>:root {
  color-scheme:dark;
  --ground:#1a1b1d; --panel:#141517; --bar:#18191b; --rule:#2d2f32; --sub:#a1a3a7; --faint:#8e9196;
  --text:#e6e6e6; --accent:#ff9656; --hover:#242629; --active:#30261f;
@@ -235,8 +264,19 @@ dialog::backdrop{background:#0009}
  .transport .pick{display:none}
  aside button,aside a{min-width:34px}
 }
+#docs{height:auto;text-decoration:none}
+#docs:hover{text-decoration:underline}
+.more{margin:0 22px 22px}
+.more a{display:inline;color:var(--accent)}
+@media(max-width:920px){footer>span:last-child{display:none}}
 </style></head>
 <body data-pane="left">
+<noscript><main id="fallback">
+<h1>RattleVM</h1>
+<p>An open-source bytecode interpreter and debugger for a small subset of Rattle. Step through a function one instruction at a time and rewind changes to the stack and local variables. RattleVM does not check AnTT proofs.</p>
+<p>The interactive debugger requires JavaScript and WebAssembly. You can read the examples, inspect a recorded trace and install the command-line tool without JavaScript.</p>
+<p><a href="https://igorao79.github.io/rattlevm/guide/">Examples and installation</a> · <a href="https://igorao79.github.io/rattlevm/ru/" lang="ru">Примеры и установка</a> · <a href="https://github.com/igorao79/rattlevm">GitHub</a></p>
+</main></noscript>
 <aside>
  <svg class="mark" viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M2 2h17v3h4v4h3v6h-4v3h-4v3h5v3h3v3h-9v-3h-4v-5H9v8H2V13h15v-3h2V8h-2V7H2z"/></svg>
  <button id="open" data-ico="open" title="Open .rt"></button>
@@ -309,8 +349,9 @@ dialog::backdrop{background:#0009}
  </div>
  <div id="graph"><canvas id="chart" aria-hidden="true"></canvas><input aria-label="Step" type="range" min="0" max="1" id="slider"></div>
 </section>
-<footer><span id="engine">WebAssembly</span><span data-t="Local execution|Локальное выполнение"></span><div class="spacer"></div><span id="metrics"></span><span>RattleVM 0.1.0</span></footer>
-<dialog id="guide"><div class="bar"><h2>RattleVM</h2><span class="spacer"></span><button id="close" data-ico="close" data-tip="Close|Закрыть"></button></div><div id="instructions"></div></dialog>
+<footer><span id="engine">WebAssembly</span><span data-t="Local execution|Локальное выполнение"></span><div class="spacer"></div><span id="metrics"></span><a id="docs" target="_blank" rel="noopener" href="https://igorao79.github.io/rattlevm/guide/" data-t="Docs|Документация">Docs</a><span>RattleVM 0.1.0</span></footer>
+<dialog id="guide"><div class="bar"><h2>RattleVM</h2><span class="spacer"></span><button id="close" data-ico="close" data-tip="Close|Закрыть"></button></div><div id="instructions"></div>
+<p class="more"><a href="https://igorao79.github.io/rattlevm/guide/" target="_blank" rel="noopener">Examples and installation</a> · <a href="https://igorao79.github.io/rattlevm/ru/" lang="ru" target="_blank" rel="noopener">Примеры и установка</a></p></dialog>
 <div id="toast" role="status" hidden></div>
 <script>'use strict';
 const $=id=>document.getElementById(id), text=(id,s)=>$(id).textContent=s;
@@ -361,6 +402,7 @@ let ru=false,doc='',log=[],asm=[],hex=false,point=0,series=[],live=false,timer,i
 const tr=(a,b)=>ru?b:a;
 function toast(s){clearTimeout(notice);text('toast',s);$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,2200)}
 function language(){
+ $('docs').href='https://igorao79.github.io/rattlevm/'+(ru?'ru/':'guide/');
  document.documentElement.lang=ru?'ru':'en';text('lang',ru?'EN':'RU');
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=e.dataset.t.split('|')[+ru]);
  for(const [k,d] of Object.entries(defs)) {

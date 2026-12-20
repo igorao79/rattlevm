@@ -223,3 +223,8 @@ dialog::backdrop{background:#0009}
  .transport .pick{display:none}
  aside button,aside a{min-width:34px}
 }
+#docs{height:auto;text-decoration:none}
+#docs:hover{text-decoration:underline}
+.more{margin:0 22px 22px}
+.more a{display:inline;color:var(--accent)}
+@media(max-width:920px){footer>span:last-child{display:none}}

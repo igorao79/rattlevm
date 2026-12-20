@@ -47,6 +47,7 @@ let ru=false,doc='',log=[],asm=[],hex=false,point=0,series=[],live=false,timer,i
 const tr=(a,b)=>ru?b:a;
 function toast(s){clearTimeout(notice);text('toast',s);$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,2200)}
 function language(){
+ $('docs').href='https://igorao79.github.io/rattlevm/'+(ru?'ru/':'guide/');
  document.documentElement.lang=ru?'ru':'en';text('lang',ru?'EN':'RU');
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=e.dataset.t.split('|')[+ru]);
  for(const [k,d] of Object.entries(defs)) {
