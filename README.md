@@ -11,6 +11,8 @@ Step through a function one bytecode instruction at a time. RattleVM records eac
 
 In the [Collatz example](examples/collatz.rt), the stack holds `9232` while the variable still holds `3077`. Press **Step forward** once. The `store` instruction pops the stack and updates the variable. Step back to see both values again.
 
+[How to find one write among 41 executions of the same instruction](guides/rewind.md)
+
 For a different view, [inspect four nested calls to factorial](https://igorao79.github.io/rattlevm/#factorial).
 
 RattleVM implements a **small subset of the Rust dialect of [Rattle](https://github.com/anthropics/rattle)**. It's an independent project with no affiliation with Anthropic. The debugger shows one execution and does not verify AnTT proofs.
