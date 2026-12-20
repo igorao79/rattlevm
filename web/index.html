@@ -1,10 +1,21 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RattleVM Playground</title><style>@@CSS@@</style></head>
+<title>RattleVM Playground · Step through bytecode in your browser</title>
+<meta name="description" content="Step through u32 functions in a small subset of Rattle. Inspect variables, the operand stack and bytecode locally using WebAssembly.">
+<meta property="og:title" content="RattleVM · A visual debugger for a subset of Rattle">
+<meta property="og:description" content="Rewind a program one instruction at a time. See when the stack and a variable hold different values.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://igorao79.github.io/rattlevm/">
+<meta property="og:image" content="https://igorao79.github.io/rattlevm/trace.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="760">
+<meta property="og:image:alt" content="RattleVM paused before a store instruction. The stack holds 9232 and value still holds 3077.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://igorao79.github.io/rattlevm/"><style>@@CSS@@</style></head>
 <body>
 <header>
 <div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M4 12 20 4l16 8-16 8Z M4 20l16 8 16-8 M4 28l16 8 16-8"/></svg>RattleVM<span>v0.1.0</span></div>
 <nav><span class="pageTitle">Playground</span></nav>
-<div class="end"><button id="lang">RU</button><button id="help" data-ico="book"><span data-t="Guide|Справка"></span></button></div>
+<div class="end"><a class="source" href="https://github.com/igorao79/rattlevm" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg data-i="code"></svg><span>GitHub ↗</span></a><button id="lang">RU</button><button id="help" data-ico="book"><span data-t="Guide|Справка"></span></button></div>
 </header>
 <main id="workspace">
 <div class="top">

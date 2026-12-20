@@ -20,6 +20,17 @@ await p.fill('#code','fn main() -> u32 { return 25 / 0; }');await p.click('#run'
 await p.fill('#code','fn main() -> u32 { 64 + 7 }');await p.click('#run');assert.equal(await val(),'71');
 await p.setInputFiles('#file',{name:'hello.rt',mimeType:'text/plain',buffer:Buffer.from('fn main()->u32 { 75 }')});await p.waitForTimeout(150);assert.equal(await val(),'75');
 const saved=p.waitForEvent('download');await p.click('#save');assert.equal((await saved).suggestedFilename(),'hello.rt');
+const demoURL=p.url();
+await p.goto(demoURL+'#collatz-store');
+await p.reload();
+assert.match(await p.locator('#op').innerText(),/store value/);
+assert.equal(await p.locator('#watchVal').innerText(),'3077');
+assert.equal(await p.locator('#slots code').innerText(),'9232');
+await p.click('#next');
+assert.equal(await p.locator('#watchVal').innerText(),'9232');
+await p.goto(demoURL+'#factorial');
+await p.reload();
+assert.equal(await p.locator('#values .line:not(.head)').count(),4);
 assert.deepEqual(errors,[]);console.log('all passed')
 }finally{await b.close()}
 })()

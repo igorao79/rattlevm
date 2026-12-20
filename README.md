@@ -3,9 +3,17 @@
 [![Build and test](https://github.com/igorao79/rattlevm/actions/workflows/ci.yml/badge.svg)](https://github.com/igorao79/rattlevm/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Run small integer programs, inspect their bytecode and step through execution in a visual debugger. RattleVM is an independent implementation of a **subset of the Rust dialect of [Rattle](https://github.com/anthropics/rattle)**. It has no affiliation with Anthropic and does not verify AnTT proofs.
+Step through a function one bytecode instruction at a time. RattleVM records each run so you can rewind to the exact instruction that changed a variable.
 
-[Open the playground](https://igorao79.github.io/rattlevm/) · [Releases](https://github.com/igorao79/rattlevm/releases) · [Русский](README.ru.md)
+**[Try the debugger at step 1,572](https://igorao79.github.io/rattlevm/#collatz-store)** · [Download the CLI](https://github.com/igorao79/rattlevm/releases) · [Русский](README.ru.md)
+
+[![The debugger replays a Collatz loop and pauses before storing 9232 in the local variable value.](https://igorao79.github.io/rattlevm/trace.gif)](https://igorao79.github.io/rattlevm/#collatz-store)
+
+In the [Collatz example](examples/collatz.rt), the stack holds `9232` while the variable still holds `3077`. Press **Step forward** once. The `store` instruction pops the stack and updates the variable. Step back to see both values again.
+
+For a different view, [inspect four nested calls to factorial](https://igorao79.github.io/rattlevm/#factorial).
+
+RattleVM implements a **small subset of the Rust dialect of [Rattle](https://github.com/anthropics/rattle)**. It's an independent project with no affiliation with Anthropic. The debugger shows one execution and does not verify AnTT proofs.
 
 ## Install
 

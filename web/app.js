@@ -243,4 +243,17 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&[ $('entry'),$('args') ].includes(e.target))run();
  if(e.target===document.body&&log.length){if(e.key==='ArrowLeft')seek(point-1);if(e.key==='ArrowRight')seek(point+1)}
 });
-language();load('collatz');
+// Deep links only select a built-in example. No code is read from the URL.
+language();
+if (location.hash==='#collatz-store') {
+  load('collatz');
+  const peak = Math.max(...series);
+  const storeIndex = log.findIndex(t=>t.op==='store value' && t.stack.at(-1)===peak);
+  if (storeIndex>=0) seek(storeIndex);
+} else if (location.hash==='#factorial') {
+  load('factorial');
+  const nested = log.findIndex(t=>t.calls.length===4);
+  if (nested>=0) {tab='calls';seek(nested)}
+} else {
+  load('collatz');
+}

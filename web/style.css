@@ -54,3 +54,9 @@ dialog{width:500px;max-width:94vw;border:1px solid #484952;border-radius:16px;ba
 @media(max-width:400px){.choose svg:first-child,#run svg,.logo svg{display:none}#run{padding:0 8px}}
 
 .pageTitle{font-size:14px;color:var(--sub)}
+
+.source{display:flex;align-items:center;gap:7px;color:var(--sub);text-decoration:none;font-weight:500;padding:6px 7px;border-radius:7px}
+.source:hover{color:var(--ink);background:#ffffff0d}
+.source:focus-visible{outline:2px solid var(--hot)}
+@media(max-width:600px){.source span{display:none}.source{margin-right:6px}.pageTitle{font-size:12px}}
+@media(max-width:365px){.pageTitle{display:none}}
